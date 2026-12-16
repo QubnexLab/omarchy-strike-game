@@ -29,5 +29,8 @@ STRIKE 2.6.0-rc.1, honestly reported. None of these is a crash or data loss.
 
 ## Environment
 
-- The 2.5 comparison was originally made on battery at a 30 Hz browser cadence; the 2.6
-  comparison on AC at 60 Hz supersedes it (both are documented in `PERFORMANCE.md`).
+- Browser frame cadence varies between sessions (30 Hz and 60 Hz were both observed at a 60 Hz
+  display mode, on battery and on AC). It is an environment/browser scheduling effect, not the
+  game's FPS limiter; the benchmark now reports the measured cadence instead of guessing.
+- The 2.5 comparison was originally made on battery at a 30 Hz browser cadence; the 60 Hz
+  comparison on AC supersedes it (both are documented in `PERFORMANCE.md`).

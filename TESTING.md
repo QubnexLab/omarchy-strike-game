@@ -1,6 +1,6 @@
 # TESTING
 
-Build: STRIKE 2.6.0-rc.1
+Build: STRIKE 2.6.0-rc.2
 Date: 2026-12-16
 Hardware: Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM, 1366x768 @ 60 Hz).
 System: Omarchy / Arch Linux, Hyprland. The 2.6 benchmarks ran on **AC power** with the display at
@@ -59,13 +59,28 @@ Legend: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. Test kinds: (A) automat
 | Exit to Game Vibes | - | NOT TESTED | needs manual interaction with the real window |
 | 30-minute stability run | A | PASS (2.5 build) | not repeated in 2.6; 2.6 changes are input/UI only |
 
+### 2.6.0-rc.2 additions
+
+| Area | Kind | Result | Evidence |
+|---|---|---|---|
+| Paired DUST runs, RC.1 vs RC.2 | H | PASS | 60 Hz, averages 59.8-60.0 for both, 1% lows RC.2 46.5/47.0 vs RC.1 35.5/52.1 (within repeat spread) |
+| All 7 maps and 6 modes repeated | A | PASS | every map and mode starts |
+| Resource stress repeated | A | PASS | 70 switches + 25 restarts + 5 benchmark cancellations: shared 31-32, textures 18-19, geometries 13, heap 9.5 MB flat |
+| Corrupted settings | A | PASS | falls back to LOW 75%, game runs |
+| Corrupted profile | A | PASS | falls back to the base profile, no crash |
+| Newer saved profile version | A | PASS | known fields kept (name NEWER, xp 5), version normalized, no crash |
+| Interface audit at 1024x576, 1280x720, 1366x768 | A | PASS | title, pause and summary fit; settings content scrolls |
+| Power/cadence reporting | A | PASS | result records power state and cadence; 60.2 Hz reported on the 60 Hz run |
+| Pointer lock / audio listening / physical gamepad / Firefox / Game Vibes exit | - | MANUAL VERIFICATION REQUIRED or NOT TESTED | see `MANUAL_TEST_CHECKLIST.md` |
+
 ## Environment note: the 30 Hz limitation
 
-The 2.5 comparison ran while the laptop was on battery and the browser delivered 30 Hz frames.
-Investigation (read-only): the physical display mode was 60.02 Hz, the benchmark forces an
-unlimited FPS cap, battery saver was off, and the same build reaches 60 Hz on AC. The limitation
-was therefore browser/compositor power management on battery, not the game, the display mode or
-the FPS limiter. The 2.6 comparison was repeated on AC at 60 Hz.
+A 30 Hz browser cadence was observed twice: first while the laptop was on battery (2.5
+comparison), later in an AC-powered session (RC.2 batch). Read-only checks ruled out the game,
+the display mode (60.02 Hz) and the FPS limiter (the benchmark forces an unlimited cap); the
+same builds reach 60 Hz in other sessions. It is therefore a browser/compositor scheduling
+behaviour whose trigger is not proven. The benchmark now records the measured cadence and the
+power state rather than assuming a cause.
 
 ## Frame consistency
 

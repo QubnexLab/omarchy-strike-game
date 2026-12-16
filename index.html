@@ -238,6 +238,7 @@
         <div class="row"><span>Type</span></div>
         <div class="chips" id="bench-type"></div>
         <div class="row"><span>Renderer</span><span id="bench-renderer" class="dim">-</span></div>
+    <div class="row"><span>Power</span><span id="bench-power" class="dim">unknown</span></div>
         <div class="row"><span>Drawing buffer</span><span id="bench-resolution" class="dim">-</span></div>
         <div class="row"><span>Status</span><span id="bench-status" class="dim">idle</span></div>
         <div class="row">
@@ -383,7 +384,7 @@
     </div>
   </div>
   <div class="menu-foot">
-    <span>STRIKE <span id="foot-version">2.6.0-rc.1</span></span>
+    <span>STRIKE <span id="foot-version">2.6.0-rc.2</span></span>
     <span id="foot-renderer">-</span>
     <span id="foot-preset">LOW</span>
     <span>OFFLINE</span>
@@ -1303,6 +1304,15 @@ const glRendererName = (() => {
 })();
 let benchmark = null, benchDuration = 30, benchMap = 'DUST', benchType = 'fixed';
 const AUTO_BENCH = launchParam('bench') !== null;   // developer/QA launch mode, see startAutoBenchmark
+// Power information is optional (Battery Status API); it is recorded, never acted on.
+let _powerInfo = null;
+function readPower() {
+  if (!navigator.getBattery) return;
+  navigator.getBattery().then(battery => {
+    _powerInfo = { charging: battery.charging, level: Math.round(battery.level * 100) };
+    if ($('bench-power')) $('bench-power').textContent = _powerInfo.charging ? `charging ${_powerInfo.level}%` : `not charging ${_powerInfo.level}%`;
+  }).catch(() => {});
+}
 // All statistics come from one retained window: frames / window duration, never a mix of windows.
 function benchStats(deltasMs) {
   const sorted = [...deltasMs].sort((a, b) => a - b);
@@ -1330,6 +1340,7 @@ function syncBenchmarkUI() {
   $('bench-renderer').textContent = glRendererName;
   $('bench-renderer').title = glRendererName;
   $('bench-resolution').textContent = `${renderer.domElement.width}x${renderer.domElement.height} (${Math.round(renderer.getPixelRatio() * 100)}%)`;
+  readPower();
 }
 // A benchmark run is isolated: it snapshots every setting it touches and restores it
 // afterwards. Nothing is saved, and profile statistics are not updated during a run.
@@ -1390,8 +1401,13 @@ function benchStop(reason = 'done') {
   show('title');
   if (measured.length < 10) { $('bench-status').textContent = `too short (${reason}), nothing measured`; return; }
   const stats = benchStats(measured);
+  // If frames arrive at half the display rate, say so - but never assume the cause.
+  const cadenceHz = stats.medianMs > 0 ? +(1000 / stats.medianMs).toFixed(1) : null;
+  const cadenceNote = stats.medianMs >= 25
+    ? `frames arrived at about ${Math.round(cadenceHz)} Hz (median ${stats.medianMs} ms); the browser or renderer is limiting frame delivery (this is not the game FPS limiter)`
+    : '';
   const result = {
-    version: '2.6.0-rc.1',
+    version: '2.6.0-rc.2',
     benchmarkType: run.type,
     renderer: glRendererName,
     browser: navigator.userAgent,
@@ -1420,6 +1436,9 @@ function benchStop(reason = 'done') {
     framesOver33Ms: stats.framesOver33,
     framesOver50Ms: stats.framesOver50,
     slowestFrames,
+    cadenceHz,
+    cadenceNote,
+    power: _powerInfo,
     low1Definition: 'average FPS of the slowest 1% of frames',
     drawCalls: run.calls,
     triangles: run.triangles,
@@ -1429,7 +1448,7 @@ function benchStop(reason = 'done') {
   };
   $('bench-results').textContent = Object.entries(result).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(' x ') : value}`).join('\n');
   $('bench-json').value = JSON.stringify(result, null, 1);
-  $('bench-status').textContent = `${reason}: ${result.avgFps} FPS average over ${result.measuredSeconds}s, 1% low ${result.low1Fps}`;
+  $('bench-status').textContent = `${reason}: ${result.avgFps} FPS average over ${result.measuredSeconds}s, 1% low ${result.low1Fps}${cadenceNote ? ' · ' + cadenceNote : ''}`;
   if (AUTO_BENCH) showBenchOverlay(result);
 }
 // The automated hardware benchmark shows its numbers large enough to read from a screenshot.
@@ -1443,6 +1462,8 @@ function showBenchOverlay(result) {
     `VIEWPORT ${result.viewport.join('x')}`,
     `BUFFER ${result.drawingBuffer.join('x')}`,
     `AVG ${result.avgFps}`,
+    `CADENCE ${result.cadenceHz ?? '?'} Hz`,
+    `POWER ${result.power ? (result.power.charging ? 'charging' : 'not charging') + ' ' + result.power.level + '%' : 'unknown'}`,
     `MEDIAN ${result.medianFrameMs}`,
     `P95 ${result.p95FrameMs}`,
     `P99 ${result.p99FrameMs}`,
@@ -3842,7 +3863,7 @@ window.__strike = {
   get objective() { return objective; },
   pad: () => ({ connected: padState.connected, id: padState.id, forward: padState.forward, strafe: padState.strafe }),
   stats: () => ({
-    version: '2.6.0-rc.1', state, wave, score, kills, map: MAPS[mapIndex].name,
+    version: '2.6.0-rc.2', state, wave, score, kills, map: MAPS[mapIndex].name,
     weapon: WEAPONS[weapon].name, fps: fpsValue,
     drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
     textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries,
@@ -4040,6 +4061,7 @@ function startAutoBenchmark() {
   benchMap = MAPS.some(map => map.name === wantedMap) ? wantedMap : 'DUST';
   benchStart();
 }
+readPower();
 if (AUTO_BENCH) setTimeout(startAutoBenchmark, 60);
 </script>
 </body>

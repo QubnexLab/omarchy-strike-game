@@ -1,8 +1,15 @@
-# STRIKE 2.6.0-rc.1 release notes
+# STRIKE 2.6.0-rc.2 release notes
 
 Release candidate. Feature-complete for the 2.6 line, with the performance and compatibility
 evidence available on this machine. It is **not** declared stable 3.0: several checks still
 require a human at the keyboard (see `KNOWN_ISSUES.md` and `MANUAL_TEST_CHECKLIST.md`).
+
+## Changes since rc.1
+
+- Benchmark results now include the optional Battery Status API state and a measured cadence
+  field. When frames arrive below about 40 Hz the result says so and states that this is not the
+  game's FPS limiter - it never assumes a cause.
+- Version 2.6.0-rc.2. No gameplay or render-path changes.
 
 ## Highlights
 

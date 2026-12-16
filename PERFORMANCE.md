@@ -3,7 +3,7 @@
 Measured on the Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM,
 1366x768 @ 60 Hz, Omarchy, Hyprland).
 
-## STRIKE 2.6 - 60 Hz comparison of 2.4, 2.5 and 2.6 (current)
+## STRIKE 2.6 - 60 Hz comparison of 2.4, 2.5 and 2.6
 
 Conditions: **AC power** (`AC/online = 1`, battery charging), display mode 1366x768 at
 60.016 Hz, the GPU-backed browser, 30 s benchmark runs, LOW 75%, fixed quality (no adaptive
@@ -45,6 +45,31 @@ Reading, honestly:
   the three (35.1 and 37.5).
 - **60 FPS is not locked** on this GPU: hitches still occur.
 
+## STRIKE 2.6.0-rc.2 verification (current release candidate)
+
+Paired DUST runs, RC.1 (worktree at `c0ade73`) and RC.2 back to back, 30 s each, LOW 75%,
+1366x768, AC power, drawing buffer 1024x576, renderer Intel HD Graphics 6000:
+
+| Run | Avg FPS | Median | P95 | P99 | 1% low |
+|---|---|---|---|---|---|
+| RC.1 DUST 1 | 59.8 | 16.7 | 19.4 | 22.8 | 35.5 |
+| RC.2 DUST 1 | 60.0 | 16.7 | 18.8 | 20.6 | 46.5 |
+| RC.1 DUST 2 | 60.0 | 16.7 | 17.7 | 18.6 | 52.1 |
+| RC.2 DUST 2 | 60.0 | 16.7 | 19.0 | 20.4 | 47.0 |
+
+RC.2 changed only benchmark reporting, so identical results were expected: averages are equal and
+the 1% lows (RC.2 46.5/47.0 vs RC.1 35.5/52.1) overlap the spread of repeat runs of a single build.
+No regression.
+
+An earlier RC.2 batch in the same AC-powered session ran at a 30 Hz browser cadence (median
+33.3 ms) for all 11 runs, including RC.1 and RC.2 DUST pairs (RC.1 29.4/29.8 average, RC.2
+29.3/29.7). The cadence dropped back to 60 Hz later in the same session without any game change.
+That is why the benchmark result now records `cadenceHz` and the power state instead of assuming a
+cause: a 30 Hz cadence was observed both on battery and on AC. The 60 Hz runs above are the valid
+performance data.
+
+
+
 ## STRIKE 2.5 - 30 Hz battery session (historical, superseded)
 
 Method: both builds ran the same benchmark (30 s, fixed quality, explore, LOW 75%) through the
@@ -54,7 +79,9 @@ git worktree of commit `8e612d3`. This session ran **on battery power**, and the
 compare frame-time distributions at a 30 Hz cap, not peak throughput, and are superseded by the
 60 Hz comparison above. The 30 Hz cadence was not caused by the game: the display mode was
 60.02 Hz, the benchmark forces an unlimited FPS cap, battery saver was off, and the same build
-renders at 60 Hz when on AC (verified later). The browser/compositor throttled under battery power.
+renders at 60 Hz when on AC (verified later). A 30 Hz cadence was later also observed on AC, so
+the throttling is a browser/compositor scheduling behaviour and is not proven to be caused by
+the power state.
 
 | Map | Build | Avg FPS | Median | P95 | P99 | 1% low |
 |---|---|---|---|---|---|---|

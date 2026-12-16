@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 2.6.0-rc.2
+
+### Added
+- Benchmark power information (optional Battery Status API) and a measured cadence field. When frames arrive below about 40 Hz the result says so and states that this is not the game's FPS limiter; no cause is assumed.
+
+### Changed
+- Version 2.6.0-rc.2. No gameplay or render-path changes.
+
+### Verified
+- Paired DUST runs of RC.1 and RC.2 under identical conditions: identical within run-to-run noise.
+- All seven maps and all six modes start; resource stress and interface checks repeated.
+- The 30 Hz browser cadence was observed both on battery and on AC, so it is not attributed to power state.
+
 ## 2.6.0-rc.1
 
 ### Added

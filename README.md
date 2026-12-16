@@ -16,6 +16,9 @@ Status: **2.6.0-rc.1 release candidate**. See `KNOWN_ISSUES.md` and `MANUAL_TEST
 - **Profile export/import** with validation and confirmation, plus a separate profile reset.
 - **Adaptive quality information** and crosshair reset.
 - **Objective polish**: course countdown, medals and best time in the HUD.
+- **Benchmark power and cadence reporting** (2.6.0-rc.2): the result records the optional Battery
+  Status API state and the measured frame cadence, and says when a low cadence - not the game's FPS
+  limiter - is limiting the numbers.
 
 ## What is new in 2.5
 
