@@ -1,8 +1,15 @@
-# STRIKE 2.0
+# STRIKE 2.2
 
 Classic FPS. Modern Polish. Built for Low-End PCs.
 
 A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy), designed for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
+
+## What is new in 2.2
+
+- Fixed frame scheduling: simulation time and render scheduling are separate clocks, so time is counted once.
+- Built-in benchmark panel with JSON export (average FPS, median/p95/p99 frame time, 1% low, draw calls, triangles).
+- Antialiasing off by default, adaptive resolution no longer saved as a preference, strict FPS-limit validation.
+- Space jumps, Enter fires (keyboard); clear separation from menu keys.
 
 ## What is new in 2.1
 

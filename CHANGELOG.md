@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## 2.2.0
+
+### Fixed
+- Frame scheduling: simulation and render scheduling now use independent clocks. Elapsed time is counted once (the old carry-over fed skipped time into the simulation delta a second time).
+- Render limiting now skips only draw/render. Input and the fixed-step simulation always run, so menus stay responsive and timers stay accurate.
+- 1% low FPS in the benchmark used the fastest frames instead of the slowest.
+- Adaptive resolution is a separate runtime multiplier: it is never saved as a preference and respects battery saver.
+- Automatic quality targets the selected FPS cap, so a 30 FPS cap is not mistaken for slow hardware.
+- Antialiasing is OFF on fresh installs and ON only when explicitly saved; it applies at startup (restart required).
+- FPS limit values are validated (0, 30, 45, 60 only).
+- Space (jump) and Enter (keyboard fire) are separate; Space no longer fires.
+- HUD score is written to the DOM only when it changes.
+
+### Added
+- Built-in benchmark panel (main menu > BENCHMARK): duration and map choice, renderer and drawing buffer info, START/STOP, JSON export with average FPS, median/p95/p99 frame time and 1% low.
+- `__strike.stats()` read-only snapshot for automated tests.
+- 2.2 branding.
+
+### Verified
+- Simulation timing: the 2-minute Time Challenge clock lost exactly 10.0 s over 10.1 s of real time.
+- Benchmark smoke test: 10 s on DUST (explore), 100 rendered frames, JSON exported.
+- Full load with no console errors.
+
+### Not implemented (execution budget)
+- Lazy map loading, additional maps, DUST/OFFICE/NUKE visual overhaul, menu/HUD redesign, new game modes, audio overhaul, full settings category split, 1366x768 benchmark matrix, extended stability run.
+
+
 ## 2.1.0
 
 ### Added

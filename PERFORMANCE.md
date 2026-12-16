@@ -44,3 +44,21 @@ canvas textures. The full game is under 100 KB of HTML plus the shared three.min
 
 - GPU utilization and 1% low FPS are not measurable without extra system tools.
 - The NVIDIA GPU comparison is blocked (would need a session configuration change).
+
+## STRIKE 2.2 benchmark system
+
+A benchmark panel now exists in the game (BENCHMARK in the main menu) and was smoke-tested headless
+(SwiftShader software renderer, 10 s, DUST, explore mode, POTATO preset, 640x360 drawing buffer):
+
+- rendered frames: 100
+- average FPS: 13.2
+- median frame time: 73.6 ms
+- p95: 99.6 ms, p99: 100 ms
+- draw calls: 18, triangles: 270, textures: 3, geometries: 10
+
+These are software-renderer numbers, not Intel HD Graphics 6000 numbers. The best real-GPU figure
+remains the STRIKE 2.1 measurement: LOW preset, 38 FPS / 26.2 ms. Run BENCHMARK on the laptop itself
+for real hardware results (the panel records the renderer, viewport, drawing buffer and settings).
+
+Simulation timing check (headless): the HUD clock went from 1:59 to 1:49 over 10.1 s of real time,
+i.e. simulation time tracks real time.
