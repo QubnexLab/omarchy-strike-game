@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## 2.4.0
+
+### Added
+- Four new maps: WAREHOUSE, CITY, TRAINING and NIGHT (seven total).
+- Three objective modes: OBSTACLE COURSE (ordered checkpoints, timed), EXPLORATION CHALLENGE (find every marked location) and COLLECTION CHALLENGE (gather pickups in 90 s), with per-map personal records.
+- Platform physics: raised geometry can be stepped onto, jumped onto and fallen from (the TRAINING course).
+- Lazy map loading with a two-map cache, shared resource reference counting and safe disposal.
+- Procedural material library: 15 cached canvas textures plus instanced scenery.
+- Redesigned main menu (left navigation, featured map preview, map cards, mode cards, statistics, customization).
+- Settings tabs (Graphics, Controls, Audio, Interface, Accessibility, Advanced) with scrolling.
+- Pause menu (resume, restart, settings, controls, main menu, exit).
+- Match summary (map, mode, score, session time, best-score status, XP earned, achievements, average FPS).
+- Audio buses (master/effects/ambience/interface/music), per-map ambience, optional original music pad, cached noise buffers, achievement and completion cues.
+- Rebindable keys for jump, fire, reload, sprint, crouch and weapon slots.
+- Profile schema 3 with map statistics, per-map/mode records and safe migration from older profiles.
+- Developer auto-benchmark launch mode (`#bench=<seconds>&type=fixed|adaptive&map=DUST&preset=low&scale=75`), used for hardware measurement.
+- Loading indicator for menu-driven map changes.
+
+### Fixed
+- Benchmark runs are now isolated: map, mode, difficulty, FPS limit, preset, render scale, adaptive state and audio are snapshotted and restored; nothing is saved and the profile is untouched, including on stop or interruption.
+- Benchmark has fixed and adaptive types; adaptive runs record every resolution change; results describe the configuration used during the run.
+- Solid decorations are part of the always-visible world group, so no preset can hide geometry that still collides.
+- Resource ownership: nested texture acquires belong to their parent material, so evicting one map can never dispose a texture still used by another.
+- Settings panels scroll; every control is reachable at 1366x768, 1280x720 and 1024x576.
+- Mute key updates the audio buses.
+- README controls corrected (Space jumps, Enter fires, mouse aim).
+- Chip highlighting now works (chips carry their value).
+
+### Verified
+- Real hardware matrix on Intel HD Graphics 6000, 1366x768, 15 runs (3 maps x 5 presets) plus the 4 new maps at LOW 75%: averages 55.9-59.9 FPS (vsync ceiling 60), 1% lows 20.5-37.2. See PERFORMANCE.md.
+- Collision audit: for all 7 maps at POTATO and HIGH, every collider has a visible solid mesh above it and collider counts are identical across presets.
+- 35 consecutive map switches: shared resources, textures and geometries stop growing after the first cycle.
+- All 7 maps and all 6 modes start through the UI; course completion (9/9 checkpoints) and collection completion work and store records.
+- Profile migration from a pre-2.4 profile keeps its data and fills the new fields.
+
+### Not implemented (execution budget)
+- Distance-based LOD, POTATO-specific simplified character models, extra cosmetic schemes, and the full embedded map screenshots (map previews are drawn procedurally from each map's palette).
+- A locked 60 FPS without dips is not proven; see PERFORMANCE.md.
+
 ## 2.3.0
 
 ### Fixed

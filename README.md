@@ -1,52 +1,38 @@
-# STRIKE 2.3
+# STRIKE 2.4
 
-Classic FPS. Modern Polish. Built for Low-End PCs.
+More Maps. Better Graphics. Smooth Performance.
 
-A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy), designed for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
+A lightweight, offline, first-person arcade shooter for **Game Vibes** (Omarchy), built for old
+laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 1366×768, 8 GB RAM).
+One HTML file, three.js, Web Audio, no network. Fictional and stylized: no real-world weapons,
+tactics or violence beyond arcade hit markers.
 
-## What is new in 2.3
+## What is new in 2.4
 
-- Natural environment palette separated from the desktop theme, with per-map skies.
-- More architecture and props on DUST, OFFICE and NUKE (second decoration pass).
-- Corrected benchmark statistics (single measured window, monotonic timestamps, consistent 1% low).
-
-## What is new in 2.2
-
-- Fixed frame scheduling: simulation time and render scheduling are separate clocks, so time is counted once.
-- Built-in benchmark panel with JSON export (average FPS, median/p95/p99 frame time, 1% low, draw calls, triangles).
-- Antialiasing off by default, adaptive resolution no longer saved as a preference, strict FPS-limit validation.
-- Space jumps, Enter fires (keyboard); clear separation from menu keys.
-
-## What is new in 2.1
-
-- FPS limit (30 / 45 / 60 / unlimited), menu throttling, battery saver, optional antialiasing at startup.
-- Jump (Space), crouch, sprint, radar minimap, reduced-motion option, viewmodel colour, match history.
-- Automatic pause when the window loses focus, 60 Hz simulation.
-
-## What is new in 2.0
-
-- **Main menu** with PLAY, SELECT MAP, SETTINGS, PROFILE, CONTROLS and EXIT, plus the classic dark PC-game look.
-- **Graphics presets** (POTATO / LOW / MEDIUM / HIGH) with resolution scale, shadows, draw distance and decoration detail, plus **automatic quality** that lowers resolution when frame time rises and restores it when there is headroom.
-- **Settings persistence** (versioned and validated), export/import as JSON, reset to defaults.
-- **Player profile**: name, level and XP, kills, matches, playtime, maps played and achievements, saved locally.
-- **Game modes**: SURVIVAL (endless waves), TIME CHALLENGE (2 minutes), FREE EXPLORATION (no opponents), plus EASY / NORMAL / HARD difficulty.
-- **HUD upgrades**: map name, wave or timer, weapon name and ammo, FPS counter option, custom crosshair colour and size, HUD scale.
-- **Movement**: sprint (Shift) and crouch (C) with a smooth camera height change, crouch accuracy bonus and lower chance to be hit.
-- **Map detail layers** for DUST (desert town), OFFICE (commercial office) and NUKE (industrial facility), hidden on the potato preset.
-- **Batched HUD updates** (DOM only touched when a value changes), per-sound volume control, low ambience wind loop.
-- Fullscreen (F), mouse sensitivity, invert Y and field of view settings.
+- **Four new environments**: WAREHOUSE, CITY, TRAINING and NIGHT. Seven maps total.
+- **Three objective modes**: OBSTACLE COURSE, EXPLORATION CHALLENGE and COLLECTION CHALLENGE,
+  with per-map personal records.
+- **Platform physics**: raised geometry can be stepped onto, jumped onto and fallen from; the
+  TRAINING course is built on it.
+- **Lazy map loading**: a map is built when selected, two maps are kept in a cache, and shared
+  resources are reference counted and disposed safely.
+- **Procedural material library**: 15 cached canvas textures (sandstone, plaster, concrete, brick,
+  wood, plywood, painted metal, corrugated metal, carpet, ceramic tile, industrial floor, asphalt,
+  pavement, fabric, signs), plus instanced scenery to keep draw calls low.
+- **Redesigned menu** with a left navigation column, featured map preview, map cards, mode cards,
+  statistics and customization panels.
+- **Settings tabs**: Graphics, Controls, Audio, Interface, Accessibility, Advanced.
+- **Pause menu** and a **match summary** (map, mode, score, session time, XP, achievements, average FPS).
+- **Audio buses** (master, effects, ambience, interface, music), per-map ambience and optional
+  original music.
+- **Rebindable keys**, profile schema 3 with map statistics and records, migrated from older profiles.
 
 ## System requirements
 
-- A WebGL browser (Chromium/Firefox) and a desktop with Omarchy for the launcher integration.
-- Tested target: 1366×768, 60 Hz, Intel HD Graphics 6000, Intel i5-5250U, 8 GB RAM.
-- No server, no npm, no internet needed to play.
-
-## Recommended settings for a Dell Inspiron 5558
-
-- Preset **LOW** (0.75 render scale, shadows off) or **POTATO** if the FPS counter shows less than 40.
-- Keep **automatic quality** on.
-- FPS counter on while tuning.
+- A WebGL browser (Chromium or Firefox) with hardware acceleration.
+- Omarchy with Game Vibes for the launcher integration.
+- Target: 1366×768, 60 Hz, Intel HD Graphics 6000, Intel i5-5250U, 8 GB RAM.
+- No server, npm, Node.js or internet connection is needed to play.
 
 ## Installation
 
@@ -54,16 +40,22 @@ A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy),
 omarchy games vibes install <repo-url>
 ```
 
-Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE**. Without Game Vibes, unzip the files into a folder inside a `vibes` directory that has `three.min.js` one level up, then open `index.html`.
+Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE**.
+Without Game Vibes, unzip the files into a folder inside a `vibes` directory that has
+`three.min.js` one level up, then open `index.html` in a browser.
+
+`three.min.js` is a shared dependency kept by Game Vibes beside the games, not inside this game.
+If it is missing, STRIKE shows a clear error screen instead of a blank page.
 
 ## Controls
 
 | Key | Action |
 |---|---|
 | W A S D | Move and strafe |
-| Arrow keys | Turn and walk, without a mouse |
-| Mouse | Aim (click to lock the pointer) |
-| Left click / Space | Fire |
+| Arrow keys | Turn and walk without a mouse; on the title screen, change the map |
+| Mouse | Aim (left click grabs the pointer) |
+| Left click / Enter | Fire |
+| Space | Jump |
 | Right mouse | Scope, with the sniper |
 | 1 / 2 / 3 | Pistol, rifle, sniper |
 | R | Reload |
@@ -75,7 +67,8 @@ Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE
 | ? | Help overlay |
 | Q | Back to Game Vibes (when paused) |
 
-On the title screen, ← → change the map.
+Keys can be rebound for jump, fire, reload, sprint, crouch and the three weapon slots
+(Settings › Controls).
 
 ## Weapons
 
@@ -83,47 +76,98 @@ On the title screen, ← → change the map.
 |---|---|---|---|
 | 1 | Pistol | 12 | semi-auto |
 | 2 | Rifle | 30 | automatic, starting weapon |
-| 3 | Sniper | 5 | one-shot kill, right mouse scopes |
+| 3 | Sniper | 5 | high damage, right mouse scopes |
 
 ## Bots
 
-Rifler (red), Rusher (orange, fast and close), Marksman (magenta, keeps distance, laser sight), Heavy (yellow, big and tough). Points: 1 / 1 / 2 / 3.
+Rifler (red), Rusher (orange, fast and close), Marksman (magenta, keeps distance, laser sight),
+Heavy (yellow, big and tough). Points: 1 / 1 / 2 / 3.
 
 ## Maps
 
-DUST, OFFICE and NUKE, each with its own colour scheme, cover and decoration layer.
+| Map | Look |
+|---|---|
+| DUST | Desert town: sandstone, plaster, arches, a market courtyard, warm daylight |
+| OFFICE | Commercial office: desks, partitions, plants, windows, indoor light |
+| NUKE | Industrial facility: reactor block, machinery, pipes, hazard markings |
+| WAREHOUSE | Industrial storage: shelving rows, containers, overhead lights |
+| CITY | Compact downtown: shopfronts, sidewalks, lamps, benches, daylight |
+| TRAINING | Obstacle course: platforms, gaps, a stepped ramp, checkpoints |
+| NIGHT | Dark district: deep blue sky, lit windows, neon signs, restrained light |
+
+Maps are built on demand. Only the selected map (and the previous one) is in memory.
+
+## Game modes
+
+| Mode | Rules |
+|---|---|
+| SURVIVAL | Endless waves; clear each wave to continue |
+| TIME CHALLENGE | Score as much as possible in 2 minutes |
+| FREE EXPLORATION | Walk the maps without opponents |
+| OBSTACLE COURSE | Reach the checkpoints in order, timed, with a finish |
+| EXPLORATION CHALLENGE | Find every marked location |
+| COLLECTION CHALLENGE | Gather all marked pickups before 90 seconds run out |
+
+TRAINING offers the course, exploration, collection and free exploration; the other maps offer all
+six. Difficulty (Easy / Normal / Hard) applies to the combat modes.
 
 ## Graphics presets
 
-| Preset | Render scale | Shadows | Notes |
+| Preset | Render scale | Shadows | Detail |
 |---|---|---|---|
-| POTATO | 50% | off | minimum detail, decor hidden |
-| LOW (default) | 75% | off | recommended for this laptop |
-| MEDIUM | 85% | on | more detail |
-| HIGH | 100% | on | native resolution |
+| POTATO | 50% | off | non-solid decoration hidden |
+| LOW (default) | 75% | off | full decoration |
+| MEDIUM | 85% | on | full decoration |
+| HIGH | 100% | on | full decoration |
 
-## GPU troubleshooting
+Solid props are always drawn, whatever the preset: a low preset can hide decoration, never
+collision geometry. Automatic quality can lower the render scale at runtime; it is not saved as a
+preference.
 
-The game runs on whatever WebGL renderer the browser picks. On this laptop that is normally Mesa Intel HD Graphics 6000. If the FPS counter shows a very low number, check that hardware acceleration is on in the browser, lower the preset, or set the render scale to 50%. The NVIDIA 920M with nouveau is not assumed to be faster.
+## Benchmark
 
-## Sharing
+Main menu › BENCHMARK. Choose a duration (10 / 30 / 60 s), a map and a type:
 
-The game is shared as a git repository with `index.html` and `icon.svg` at the root, named `omarchy-<name>-game`. See `screenshots/` for pictures.
+- **Fixed quality** keeps resolution and quality constant for the whole run.
+- **Adaptive quality** lets automatic quality change the render scale, and records every change.
+
+A run is isolated: map, mode, difficulty, FPS limit, preset, render scale, adaptive state and
+audio are restored afterwards, nothing is saved, and the player profile is not touched.
+Results (average FPS, median/P95/P99 frame time, 1% low, draw calls, triangles) can be copied as
+JSON.
 
 ## Performance
 
-See `PERFORMANCE.md` for measured numbers and their limits, and `CHANGELOG.md` for the change list.
+See `PERFORMANCE.md` for the measured matrix on the Intel HD Graphics 6000 at 1366×768.
+**60 FPS is a target, not a guarantee.** On the measured hardware STRIKE sustains roughly 56–60 FPS
+at LOW 75% on all seven maps; a lower preset gives steadier frame pacing if needed.
+
+Recommended on a Dell Inspiron 5558: **LOW at 75%** (default), or **POTATO** if the FPS counter
+dips below 40. Keep automatic quality on. FPS counter on while tuning.
+
+## GPU notes
+
+The game runs on whatever WebGL renderer the browser picks. On this laptop that is normally Mesa
+Intel HD Graphics 6000. The NVIDIA 920M (nouveau) was not tested and is not assumed faster.
+If the frame rate is very low, make sure the browser uses hardware acceleration, lower the preset
+or set the render scale to 50%.
+
+## Sharing and archive
+
+The share archive `strike-share.zip` contains `index.html`, `icon.svg` and the three documents.
+`three.min.js` is the documented shared dependency and is not included. The screenshots directory
+is not packed into the archive to keep it small.
 
 ## Files
 
 - `index.html` - the whole game
 - `icon.svg` - the Game Vibes icon
-- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md` - docs
-- `screenshots/` - menu, settings, maps, profile and the three maps
+- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md` - docs
+- `screenshots/` - menu, panels and every map
 
 ## Credits
 
 - three.js 0.180 for 3D rendering.
 - Web Audio for every sound (no audio files).
 - The Omarchy Game Vibes template frame (screens, pause, restart, theming, back to the game list).
-- All art is procedural and original; no Valve assets are used.
+- All art is procedural and original; no Valve assets, logos, models or sounds are used.
