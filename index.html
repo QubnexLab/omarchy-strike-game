@@ -20,13 +20,13 @@
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
   #wave { letter-spacing: 3px; }
 
-  #cross { position: fixed; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .15s; }
+  #cross { --ch: var(--accent); --cs: 26px; --ct: 2px; position: fixed; left: 50%; top: 50%; width: var(--cs); height: var(--cs); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .15s; }
   #cross.show { opacity: 1; }
-  #cross i { position: absolute; background: var(--accent); transition: all .05s; }
-  #cross i:nth-child(1) { left: 12px; top: 0; width: 2px; height: 9px; }
-  #cross i:nth-child(2) { left: 12px; bottom: 0; width: 2px; height: 9px; }
-  #cross i:nth-child(3) { top: 12px; left: 0; height: 2px; width: 9px; }
-  #cross i:nth-child(4) { top: 12px; right: 0; height: 2px; width: 9px; }
+  #cross i { position: absolute; background: var(--ch); transition: all .05s; }
+  #cross i:nth-child(1) { left: calc(50% - var(--ct) / 2); top: 0; width: var(--ct); height: calc(var(--cs) * 0.35); }
+  #cross i:nth-child(2) { left: calc(50% - var(--ct) / 2); bottom: 0; width: var(--ct); height: calc(var(--cs) * 0.35); }
+  #cross i:nth-child(3) { top: calc(50% - var(--ct) / 2); left: 0; height: var(--ct); width: calc(var(--cs) * 0.35); }
+  #cross i:nth-child(4) { top: calc(50% - var(--ct) / 2); right: 0; height: var(--ct); width: calc(var(--cs) * 0.35); }
   #cross.hit i { background: var(--red); }
   #cross.hit i:nth-child(1) { top: -4px; }
   #cross.hit i:nth-child(2) { bottom: -4px; }
@@ -41,6 +41,44 @@
   #ammo { font-size: 30px; color: var(--accent); text-align: right; line-height: 1.1; }
   #ammo .dim { font-size: 16px; }
   #wname { font-size: 13px; letter-spacing: 4px; }
+
+  /* ---- STRIKE 2.0 menu, panels and HUD extras ---- */
+  #hud, #combat, #killfeed, #banner, #fps { zoom: var(--hud-scale, 1); }
+  #title > div { width: min(720px, 92vw); padding: 22px 34px; }
+  #title h1 { font-size: 54px; }
+  #version { font-size: 20px; letter-spacing: 2px; color: var(--foreground); vertical-align: super; }
+  .tagline { margin-top: -8px; font-size: 14px; letter-spacing: 1px; }
+  .menu { display: flex; flex-direction: column; gap: 7px; align-items: center; margin: 14px 0 4px; pointer-events: auto; }
+  .menu.hidden, .panel.hidden { display: none; }
+  .menu button, .panel button {
+    pointer-events: auto; cursor: pointer; font: inherit; font-size: 16px; letter-spacing: 3px;
+    min-width: 300px; padding: 7px 18px; border-radius: 6px;
+    color: var(--foreground); background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+    transition: background .1s, color .1s, border-color .1s;
+  }
+  .menu button:hover, .panel button:hover, .menu button:focus-visible,
+  .chip:hover, .chip.on { background: var(--accent); color: var(--background); border-color: var(--accent); outline: none; }
+  .panel { max-width: 640px; pointer-events: auto; }
+  .panel h2 { margin: 2px 0 12px; font-size: 20px; letter-spacing: 3px; color: var(--accent); }
+  .panel .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0; font-size: 14px; text-align: left; }
+  .panel .row > span:first-child { flex: 1; }
+  .panel input[type=range] { width: 200px; pointer-events: auto; accent-color: var(--accent); }
+  .panel input[type=text] { pointer-events: auto; font: inherit; font-size: 14px; padding: 4px 8px; width: 180px; color: var(--foreground); background: transparent; border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); border-radius: 4px; }
+  .panel input[type=color] { pointer-events: auto; width: 44px; height: 24px; border: none; background: none; }
+  .panel input[type=checkbox] { pointer-events: auto; width: 16px; height: 16px; accent-color: var(--accent); }
+  .panel textarea { pointer-events: auto; width: 100%; height: 64px; font: inherit; font-size: 11px; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 6%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); border-radius: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+  .chip { pointer-events: auto; cursor: pointer; font-size: 13px; letter-spacing: 2px; padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); color: var(--foreground); background: transparent; }
+  .panel .back { margin-top: 12px; min-width: 160px; }
+  .panel .mini { min-width: auto; padding: 3px 10px; font-size: 12px; letter-spacing: 2px; }
+  .panel table { margin: 4px auto 10px; border-spacing: 16px 3px; font-size: 13.5px; text-align: left; }
+  .hint { font-size: 12.5px; }
+  #fps { position: fixed; left: 22px; bottom: 68px; font-size: 13px; opacity: .75; pointer-events: none; display: none; }
+  #fps.show { display: block; }
+  #fps .slow { color: var(--red); }
+  #stamina { position: fixed; left: 22px; bottom: 52px; width: 200px; height: 3px; background: color-mix(in srgb, var(--foreground) 15%, transparent); pointer-events: none; }
+  #stamina div { height: 100%; width: 100%; background: var(--cyan); }
 
   #banner { position: fixed; left: 0; right: 0; top: 22%; text-align: center; font-size: 54px; letter-spacing: 14px; color: var(--accent); opacity: 0; pointer-events: none; text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent); }
   #killfeed { position: fixed; right: 20px; top: 54px; text-align: right; font-size: 14px; line-height: 1.7; pointer-events: none; opacity: .92; }
@@ -67,13 +105,82 @@
   <div><span id="hpbar"><span id="hpfill" style="display:block"></span></span><span id="hptext">100</span></div>
   <div id="ammo"><div id="wname" class="dim">RIFLE</div><span id="mag">30</span> <span class="dim" id="reserve">/ 90</span></div>
 </div>
+<div id="fps"></div>
 
 <div id="title" class="screen show"><div>
-  <h1>STRIKE</h1>
-  <p>Clear the arena of enemy bots, wave after wave.</p>
-  <p><span class="key">W A S D</span> move · <span class="key">mouse</span> aim · <span class="key">click</span> / <span class="key">Space</span> fire · <span class="key">1 2 3</span> weapons · <span class="key">R</span> reload</p>
-  <p>Map: <span class="key" id="mapname">DUST</span> <span class="dim">· press ← → to change</span></p>
-  <p class="dim">4 bot types · 3 weapons · ? for all controls</p>
+  <h1>STRIKE <span id="version">2.0</span></h1>
+  <p class="tagline dim">Classic FPS. Modern Polish. Built for Low-End PCs.</p>
+  <div id="menu-main" class="menu">
+    <button data-panel="play">PLAY</button>
+    <button data-panel="maps">SELECT MAP</button>
+    <button data-panel="settings">SETTINGS</button>
+    <button data-panel="profile">PROFILE</button>
+    <button data-panel="controls">CONTROLS</button>
+    <button data-panel="exit">EXIT TO GAME VIBES</button>
+  </div>
+  <div id="panel-maps" class="panel hidden">
+    <h2>SELECT MAP</h2>
+    <div class="chips" id="map-chips"></div>
+    <p class="hint dim" id="map-desc"></p>
+    <button class="back" data-panel="main">BACK</button>
+  </div>
+  <div id="panel-settings" class="panel hidden">
+    <h2>SETTINGS</h2>
+    <div class="chips" id="preset-chips"></div>
+    <div class="row"><span>Resolution scale <b id="v-scale"></b></span><input id="s-scale" type="range" min="50" max="100" step="5"></div>
+    <div class="row"><span>Shadows</span><input id="s-shadows" type="checkbox"></div>
+    <div class="row"><span>Automatic quality</span><input id="s-auto" type="checkbox"></div>
+    <div class="row"><span>FPS counter</span><input id="s-fps" type="checkbox"></div>
+    <div class="row"><span>Field of view <b id="v-fov"></b></span><input id="s-fov" type="range" min="60" max="90" step="1"></div>
+    <div class="row"><span>Mouse sensitivity <b id="v-sens"></b></span><input id="s-sens" type="range" min="40" max="250" step="5"></div>
+    <div class="row"><span>Invert mouse Y</span><input id="s-invert" type="checkbox"></div>
+    <div class="row"><span>Crosshair colour</span><input id="s-chcolor" type="color"></div>
+    <div class="row"><span>Crosshair size <b id="v-chsize"></b></span><input id="s-chsize" type="range" min="10" max="48" step="1"></div>
+    <div class="row"><span>HUD scale <b id="v-hud"></b></span><input id="s-hud" type="range" min="75" max="150" step="5"></div>
+    <div class="row"><span>Effects volume <b id="v-vol"></b></span><input id="s-vol" type="range" min="0" max="100" step="5"></div>
+    <div class="row"><span>Game mode</span></div>
+    <div class="chips" id="mode-chips"></div>
+    <p class="hint dim" id="mode-desc"></p>
+    <div class="row"><span>Difficulty</span></div>
+    <div class="chips" id="difficulty-chips"></div>
+    <div class="row"><span>Settings file</span><button id="s-export" class="mini">EXPORT</button><button id="s-import" class="mini">IMPORT</button></div>
+    <textarea id="s-json" placeholder="Export writes the settings JSON here. Paste JSON and press IMPORT."></textarea>
+    <div class="row"><span>Danger zone</span><button id="s-reset" class="mini">RESET ALL</button></div>
+    <button class="back" data-panel="main">BACK</button>
+  </div>
+  <div id="panel-profile" class="panel hidden">
+    <h2>PROFILE</h2>
+    <div class="row"><span>Name</span><input id="p-name" type="text" maxlength="14"></div>
+    <div class="row"><span>Level</span><span id="p-level"></span></div>
+    <div class="row"><span>XP</span><span id="p-xp"></span></div>
+    <div class="row"><span>Best score</span><span id="p-best"></span></div>
+    <div class="row"><span>Kills / matches</span><span id="p-kills"></span></div>
+    <div class="row"><span>Maps played</span><span id="p-maps"></span></div>
+    <div class="row"><span>Playtime</span><span id="p-time"></span></div>
+    <div class="row"><span>Achievements</span><span id="p-ach"></span></div>
+    <button class="back" data-panel="main">BACK</button>
+  </div>
+  <div id="panel-controls" class="panel hidden">
+    <h2>CONTROLS</h2>
+    <table>
+      <tr><td class="key">W A S D</td><td>Move and strafe</td></tr>
+      <tr><td class="key">Arrow keys</td><td>Turn and walk, without a mouse</td></tr>
+      <tr><td class="key">Mouse</td><td>Aim (click to lock the pointer)</td></tr>
+      <tr><td class="key">Click / Space</td><td>Fire</td></tr>
+      <tr><td class="key">Right mouse</td><td>Scope, with the sniper</td></tr>
+      <tr><td class="key">1 / 2 / 3</td><td>Pistol, rifle, sniper</td></tr>
+      <tr><td class="key">R</td><td>Reload</td></tr>
+      <tr><td class="key">Shift</td><td>Sprint</td></tr>
+      <tr><td class="key">C</td><td>Crouch</td></tr>
+      <tr><td class="key">F</td><td>Fullscreen</td></tr>
+      <tr><td class="key">Esc / P</td><td>Pause, resume</td></tr>
+      <tr><td class="key">M</td><td>Sound on or off</td></tr>
+      <tr><td class="key">?</td><td>Help overlay</td></tr>
+      <tr><td class="key">Q</td><td>Back to Game Vibes (when paused)</td></tr>
+    </table>
+    <button class="back" data-panel="main">BACK</button>
+  </div>
+  <p class="hint dim">Space to play · ← → change map · F fullscreen</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
@@ -87,6 +194,7 @@
   <p id="over-detail"></p>
   <p id="over-best" class="key"></p>
   <p>Press <span class="key">Space</span> to play again</p>
+  <p><button data-panel="main">MAIN MENU</button></p>
 </div></div>
 
 <div id="help" class="screen"><div>
@@ -99,6 +207,9 @@
     <tr><td class="key">Right mouse</td><td>Scope, with the sniper</td></tr>
     <tr><td class="key">1 / 2 / 3</td><td>Pistol, rifle, sniper</td></tr>
     <tr><td class="key">R</td><td>Reload</td></tr>
+    <tr><td class="key">Shift</td><td>Sprint</td></tr>
+    <tr><td class="key">C</td><td>Crouch</td></tr>
+    <tr><td class="key">F</td><td>Fullscreen</td></tr>
     <tr><td class="key">Esc / P</td><td>Pause, resume</td></tr>
     <tr><td class="key">M</td><td>Sound on or off</td></tr>
     <tr><td class="key">?</td><td>This help</td></tr>
@@ -240,6 +351,7 @@ addEventListener('resize', () => {
 const ACTIONS = {
   left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   strafeLeft: ['KeyA'], strafeRight: ['KeyD'],
+  sprint: ['ShiftLeft'], crouch: ['KeyC'],
   action: ['Space', 'Enter'], reload: ['KeyR'],
   slot1: ['Digit1'], slot2: ['Digit2'], slot3: ['Digit3'],
   pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
@@ -329,16 +441,16 @@ function addCollider(list, x, z, hw, hd, h) { list.push({ x, z, hw, hd, h }); }
 // Slot 1 is the pistol, 2 the rifle, 3 the sniper (right mouse scopes).
 const WEAPONS = [
   { name: 'PISTOL', mag: 12, reserve: 48, damage: 34, headDamage: 100, rate: 0.16, auto: false, reload: 1.2, spread: 0.014, kick: 0.8,
-    fire() { noise(0.05, 0.16, 2600); sound(180, 0.05, 'square', 90, 0.08); } },
+    fire() { playN(0.05, 0.16, 2600); playFx(180, 0.05, 'square', 90, 0.08); } },
   { name: 'RIFLE', mag: 30, reserve: 90, damage: 40, headDamage: 100, rate: 0.1, auto: true, reload: 1.6, spread: 0.012, kick: 1,
-    fire() { noise(0.07, 0.22, 3200); sound(140, 0.06, 'square', 60, 0.1); } },
+    fire() { playN(0.07, 0.22, 3200); playFx(140, 0.06, 'square', 60, 0.1); } },
   { name: 'SNIPER', mag: 5, reserve: 25, damage: 400, headDamage: 500, rate: 1.15, auto: false, reload: 2.4, spread: 0.002, kick: 2.4, zoom: true,
-    fire() { noise(0.12, 0.3, 2400); sound(90, 0.12, 'square', 40, 0.14); } },
+    fire() { playN(0.12, 0.3, 2400); playFx(90, 0.12, 'square', 40, 0.14); } },
 ];
 const ammoState = WEAPONS.map(w => ({ mag: w.mag, reserve: w.reserve }));
 let weapon = 1;
 
-const player = { pos: new THREE.Vector3(0, 0, 8), yaw: 0, pitch: 0, hp: 100, reload: 0, cooldown: 0, switchTimer: 0 };
+const player = { pos: new THREE.Vector3(0, 0, 8), yaw: 0, pitch: 0, hp: 100, reload: 0, cooldown: 0, switchTimer: 0, eye: EYE, crouching: false };
 const enemies = [];                     // { group, type, hp, alive, dying, aim, aimTime, punch, phase, speed, hold }
 let wave = 0, toSpawn = 0, spawnCap = 4, spawnTimer = 0, waveDelay = 0, kills = 0;
 let muzzle = 0, recoil = 0, hitFlash = 0, hurt = 0, bob = 0, bobAmp = 0, clockT = 0, stepTimer = 0;
@@ -408,6 +520,352 @@ const BOT_TYPES = {
     names: ['BORIS', 'HULK', 'GRAN'] },
 };
 
+// ---- STRIKE 2.0: graphics presets, settings, profile, progression and menu ----
+const PRESETS = {
+  potato: { renderScale: 0.5, shadows: false, drawDistance: 40, detail: false, particles: 0.4 },
+  low: { renderScale: 0.75, shadows: false, drawDistance: 50, detail: true, particles: 0.7 },
+  medium: { renderScale: 0.85, shadows: true, drawDistance: 60, detail: true, particles: 1 },
+  high: { renderScale: 1, shadows: true, drawDistance: 80, detail: true, particles: 1 },
+};
+const DIFFICULTY = {
+  easy: { hp: 0.8, damage: 0.65, count: 0.85 },
+  normal: { hp: 1, damage: 1, count: 1 },
+  hard: { hp: 1.3, damage: 1.35, count: 1.2 },
+};
+const MODES = {
+  survival: 'SURVIVAL - endless waves. Clear each wave to continue.',
+  time: 'TIME CHALLENGE - score as much as you can in 2 minutes.',
+  explore: 'FREE EXPLORATION - walk around the maps without opponents.',
+};
+const MAP_DESCRIPTIONS = {
+  DUST: 'Desert town: sandstone walls, arches, a market courtyard and warm daylight.',
+  OFFICE: 'Commercial office: desks, windows, tight corners and indoor light.',
+  NUKE: 'Industrial facility: a reactor block, machinery, pipes and barrels.',
+};
+const TIME_LIMIT = 120;
+
+const DEFAULT_SETTINGS = {
+  version: 2,
+  preset: 'low',
+  renderScale: PRESETS.low.renderScale,
+  shadows: PRESETS.low.shadows,
+  drawDistance: PRESETS.low.drawDistance,
+  detail: PRESETS.low.detail,
+  particles: PRESETS.low.particles,
+  autoQuality: true,
+  showFps: false,
+  fov: 72,
+  sensitivity: 1,
+  invertY: false,
+  crosshairColor: PALETTE.accent,
+  crosshairSize: 26,
+  hudScale: 1,
+  effectsVolume: 0.9,
+  ambienceVolume: 0.5,
+  mode: 'survival',
+  difficulty: 'normal',
+  map: 'DUST',
+};
+const SETTINGS_RANGES = {
+  renderScale: [0.5, 1], drawDistance: [30, 80], particles: [0, 1], fov: [60, 90],
+  sensitivity: [0.4, 2.5], crosshairSize: [10, 48], hudScale: [0.75, 1.5],
+  effectsVolume: [0, 1], ambienceVolume: [0, 1],
+};
+
+// Stored settings are untrusted: unknown, missing or out-of-range values fall back to the defaults.
+function loadSettings() {
+  const merged = { ...DEFAULT_SETTINGS };
+  const raw = saved.get('settings', null);
+  if (!raw || typeof raw !== 'object') return merged;
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    const value = raw[key], fallback = DEFAULT_SETTINGS[key];
+    if (value === undefined) continue;
+    if (typeof fallback === 'number' && typeof value === 'number' && Number.isFinite(value)) {
+      const [lo, hi] = SETTINGS_RANGES[key] ?? [value, value];
+      merged[key] = clamp(value, lo, hi);
+    } else if (typeof fallback === 'boolean' && typeof value === 'boolean') {
+      merged[key] = value;
+    } else if (typeof fallback === 'string' && typeof value === 'string') {
+      if (key === 'preset' && !PRESETS[value]) continue;
+      if (key === 'mode' && !MODES[value]) continue;
+      if (key === 'difficulty' && !DIFFICULTY[value]) continue;
+      if (key === 'map' && !MAPS.some(map => map.name === value)) continue;
+      if (key === 'crosshairColor' && !/^#[0-9a-f]{6}$/i.test(value)) continue;
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+let settings = loadSettings();
+const saveSettings = () => saved.set('settings', settings);
+
+// Every in-game sound goes through these, so the volume setting works without touching the frame.
+const playFx = (freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) => sound(freq, seconds, type, slideTo, volume * settings.effectsVolume);
+const playN = (seconds = 0.15, volume = 0.2, tone = 2000) => noise(seconds, volume * settings.effectsVolume, tone);
+
+// ---- profile and progression (all offline, in LocalStorage) ----
+const ACHIEVEMENTS = [
+  { id: 'first-blood', name: 'FIRST BLOOD', hint: 'Get your first kill', test: p => p.kills >= 1 },
+  { id: 'ten-kills', name: 'TEN DOWN', hint: '10 kills', test: p => p.kills >= 10 },
+  { id: 'century', name: 'CENTURION', hint: '100 kills', test: p => p.kills >= 100 },
+  { id: 'survivor', name: 'SURVIVOR', hint: 'Reach wave 5', test: p => p.bestWave >= 5 },
+  { id: 'one-shot', name: 'ONE SHOT', hint: 'Kill with the sniper', test: p => p.sniperKills >= 1 },
+  { id: 'world-tour', name: 'WORLD TOUR', hint: 'Play all maps', test: p => Object.keys(p.maps).length >= MAPS.length },
+];
+function loadProfile() {
+  const base = { name: 'PLAYER', xp: 0, kills: 0, matches: 0, seconds: 0, sniperKills: 0, bestWave: 0, achievements: {}, maps: {} };
+  const raw = saved.get('profile', null);
+  if (!raw || typeof raw !== 'object') return base;
+  const num = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback);
+  return {
+    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 14) : base.name,
+    xp: num(raw.xp, 0), kills: num(raw.kills, 0), matches: num(raw.matches, 0),
+    seconds: num(raw.seconds, 0), sniperKills: num(raw.sniperKills, 0), bestWave: num(raw.bestWave, 0),
+    achievements: raw.achievements && typeof raw.achievements === 'object' ? raw.achievements : {},
+    maps: raw.maps && typeof raw.maps === 'object' ? raw.maps : {},
+  };
+}
+const profile = loadProfile();
+const levelOf = xp => 1 + Math.floor(Math.sqrt(xp / 120));
+const xpForLevel = level => Math.pow(level - 1, 2) * 120;
+function checkAchievements() {
+  let changed = false;
+  for (const achievement of ACHIEVEMENTS) {
+    if (!profile.achievements[achievement.id] && achievement.test(profile)) {
+      profile.achievements[achievement.id] = true;
+      changed = true;
+    }
+  }
+  if (changed) saved.set('profile', profile);
+}
+function recordMatch() {
+  profile.matches++;
+  profile.xp += wave * 8;
+  profile.bestWave = Math.max(profile.bestWave, wave);
+  const mapName = MAPS[mapIndex].name;
+  profile.maps[mapName] = (profile.maps[mapName] || 0) + 1;
+  checkAchievements();
+  saved.set('profile', profile);
+}
+const formatTime = seconds => {
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = Math.floor(seconds) % 60;
+  return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s}s` : `${s}s`;
+};
+
+// ---- applying settings ----
+function applyCrosshair() {
+  const cross = $('cross');
+  cross.style.setProperty('--ch', settings.crosshairColor);
+  cross.style.setProperty('--cs', settings.crosshairSize + 'px');
+}
+function applyGraphics() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * clamp(settings.renderScale, 0.5, 1));
+  if (renderer.shadowMap.enabled !== settings.shadows) {
+    renderer.shadowMap.enabled = settings.shadows;
+    sun.castShadow = settings.shadows;
+    scene.traverse(object => {
+      if (!object.material) return;
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) material.needsUpdate = true;
+    });
+  }
+  scene.fog.near = settings.drawDistance * 0.55;
+  scene.fog.far = settings.drawDistance;
+  camera.far = settings.drawDistance + 60;
+  camera.updateProjectionMatrix();
+  for (const map of MAPS) if (map.detailGroup) map.detailGroup.visible = map.group.visible && settings.detail;
+  document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
+  $('fps').classList.toggle('show', settings.showFps);
+}
+function applyAllSettings() {
+  applyGraphics();
+  applyCrosshair();
+}
+function applyPreset(name) {
+  const preset = PRESETS[name];
+  if (!preset) return;
+  settings.preset = name;
+  Object.assign(settings, preset);
+  applyAllSettings();
+  saveSettings();
+}
+
+// ---- automatic quality: adjusts render scale from measured frame time, with hysteresis ----
+let frameAvgMs = 16.7, autoCooldown = 0;
+function autoQuality(dt) {
+  frameAvgMs = frameAvgMs * 0.95 + Math.min(dt * 1000, 120) * 0.05;
+  if (!settings.autoQuality || state !== 'playing') return;
+  autoCooldown = Math.max(0, autoCooldown - dt);
+  if (autoCooldown > 0) return;
+  const ceiling = PRESETS[settings.preset]?.renderScale ?? 1;
+  if (frameAvgMs > 1000 / 45 && settings.renderScale > 0.5) {
+    settings.renderScale = Math.max(0.5, settings.renderScale - 0.05);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale);
+    autoCooldown = 4;
+    saveSettings();
+  } else if (frameAvgMs < 1000 / 58 && settings.renderScale < ceiling) {
+    settings.renderScale = Math.min(ceiling, settings.renderScale + 0.05);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale);
+    autoCooldown = 8;
+    saveSettings();
+  }
+}
+
+// ---- ambience: low wind noise, volume from settings, silent when not playing ----
+let ambienceGain = null;
+function updateAmbience() {
+  if (!_audio || _audio.state !== 'running') return;
+  if (!ambienceGain) {
+    const buffer = _audio.createBuffer(1, _audio.sampleRate * 2, _audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const source = _audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const filter = _audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 380;
+    ambienceGain = _audio.createGain();
+    ambienceGain.gain.value = 0;
+    source.connect(filter).connect(ambienceGain).connect(_audio.destination);
+    source.start();
+  }
+  const target = state === 'playing' ? settings.ambienceVolume * 0.045 : 0;
+  ambienceGain.gain.setTargetAtTime(target, _audio.currentTime, 0.4);
+}
+
+// ---- menu ----
+function openPanel(name) {
+  if (name === 'play') { startRound(); return; }
+  if (name === 'exit') { if (history.length > 1) history.back(); return; }
+  const panel = $('panel-' + name);
+  const wasOpen = panel && !panel.classList.contains('hidden');
+  for (const p of document.querySelectorAll('#title .panel')) p.classList.add('hidden');
+  if (!panel || wasOpen) { $('menu-main').classList.remove('hidden'); return; }
+  $('menu-main').classList.add('hidden');
+  panel.classList.remove('hidden');
+  if (name === 'settings') syncSettingsUI();
+  if (name === 'maps') renderMaps();
+  if (name === 'profile') renderProfile();
+}
+function fillChips(holder, entries, current, onPick) {
+  holder.innerHTML = '';
+  for (const [value, label] of entries) {
+    const chip = document.createElement('span');
+    chip.className = 'chip' + (value === current ? ' on' : '');
+    chip.textContent = label;
+    chip.addEventListener('click', () => { onPick(value); playFx(640, 0.04, 'square', 840, 0.05); });
+    holder.appendChild(chip);
+  }
+}
+function renderMaps() {
+  fillChips($('map-chips'), MAPS.map(map => [map.name, map.name]), MAPS[mapIndex].name, name => {
+    selectMap(MAPS.findIndex(map => map.name === name));
+    settings.map = name;
+    saveSettings();
+    renderMaps();
+  });
+  $('map-desc').textContent = MAP_DESCRIPTIONS[MAPS[mapIndex].name] ?? '';
+}
+function renderProfile() {
+  const level = levelOf(profile.xp);
+  const next = xpForLevel(level + 1);
+  $('p-name').value = profile.name;
+  $('p-level').textContent = level;
+  $('p-xp').textContent = `${profile.xp} XP · ${Math.max(0, next - profile.xp)} to level ${level + 1}`;
+  $('p-best').textContent = best === null ? '—' : formatScore(best);
+  $('p-kills').textContent = `${profile.kills} kills / ${profile.matches} matches`;
+  $('p-time').textContent = formatTime(profile.seconds);
+  const unlocked = ACHIEVEMENTS.filter(a => profile.achievements[a.id]).map(a => a.name);
+  $('p-ach').textContent = unlocked.length ? unlocked.join(', ') : 'none yet';
+  $('p-maps').textContent = Object.keys(profile.maps).length ? Object.entries(profile.maps).map(([name, n]) => `${name} ${n}`).join(' · ') : '—';
+}
+function syncSettingsUI() {
+  for (const [name, value] of Object.entries(PRESETS)) {
+    const chip = document.querySelector(`#preset-chips .chip[data-value="${name}"]`);
+    if (chip) chip.classList.toggle('on', settings.preset === name);
+  }
+  $('s-scale').value = Math.round(settings.renderScale * 100);
+  $('v-scale').textContent = Math.round(settings.renderScale * 100) + '%';
+  $('s-shadows').checked = settings.shadows;
+  $('s-auto').checked = settings.autoQuality;
+  $('s-fps').checked = settings.showFps;
+  $('s-fov').value = settings.fov;
+  $('v-fov').textContent = settings.fov;
+  $('s-sens').value = Math.round(settings.sensitivity * 100);
+  $('v-sens').textContent = settings.sensitivity.toFixed(2);
+  $('s-invert').checked = settings.invertY;
+  $('s-chcolor').value = settings.crosshairColor;
+  $('s-chsize').value = settings.crosshairSize;
+  $('v-chsize').textContent = settings.crosshairSize;
+  $('s-hud').value = Math.round(settings.hudScale * 100);
+  $('v-hud').textContent = Math.round(settings.hudScale * 100) + '%';
+  $('s-vol').value = Math.round(settings.effectsVolume * 100);
+  $('v-vol').textContent = Math.round(settings.effectsVolume * 100) + '%';
+  fillChips($('preset-chips'), Object.keys(PRESETS).map(name => [name, name.toUpperCase()]), settings.preset, applyPreset);
+  fillChips($('mode-chips'), Object.entries(MODES).map(([name, description]) => [name, name.toUpperCase()]), settings.mode, name => {
+    settings.mode = name; saveSettings();
+    $('mode-desc').textContent = MODES[name];
+    syncSettingsUI();
+  });
+  fillChips($('difficulty-chips'), Object.keys(DIFFICULTY).map(name => [name, name.toUpperCase()]), settings.difficulty, name => {
+    settings.difficulty = name; saveSettings(); syncSettingsUI();
+  });
+  $('mode-desc').textContent = MODES[settings.mode];
+}
+function wireMenu() {
+  for (const element of document.querySelectorAll('#title [data-panel], #over [data-panel]')) {
+    element.addEventListener('click', () => openPanel(element.dataset.panel));
+  }
+  $('s-scale').addEventListener('change', event => { settings.renderScale = event.target.value / 100; applyGraphics(); saveSettings(); syncSettingsUI(); });
+  $('s-shadows').addEventListener('change', event => { settings.shadows = event.target.checked; applyGraphics(); saveSettings(); });
+  $('s-auto').addEventListener('change', event => { settings.autoQuality = event.target.checked; saveSettings(); });
+  $('s-fps').addEventListener('change', event => { settings.showFps = event.target.checked; applyGraphics(); saveSettings(); });
+  $('s-fov').addEventListener('input', event => { settings.fov = Number(event.target.value); camera.fov = settings.fov; camera.updateProjectionMatrix(); $('v-fov').textContent = settings.fov; saveSettings(); });
+  $('s-sens').addEventListener('input', event => { settings.sensitivity = event.target.value / 100; $('v-sens').textContent = settings.sensitivity.toFixed(2); saveSettings(); });
+  $('s-invert').addEventListener('change', event => { settings.invertY = event.target.checked; saveSettings(); });
+  $('s-chcolor').addEventListener('input', event => { settings.crosshairColor = event.target.value; applyCrosshair(); saveSettings(); });
+  $('s-chsize').addEventListener('input', event => { settings.crosshairSize = Number(event.target.value); applyCrosshair(); $('v-chsize').textContent = settings.crosshairSize; saveSettings(); });
+  $('s-hud').addEventListener('input', event => { settings.hudScale = event.target.value / 100; document.documentElement.style.setProperty('--hud-scale', settings.hudScale); $('v-hud').textContent = Math.round(settings.hudScale * 100) + '%'; saveSettings(); });
+  $('s-vol').addEventListener('input', event => { settings.effectsVolume = event.target.value / 100; $('v-vol').textContent = Math.round(settings.effectsVolume * 100) + '%'; saveSettings(); });
+  $('s-export').addEventListener('click', () => { $('s-json').value = JSON.stringify(settings); });
+  $('s-import').addEventListener('click', () => {
+    try {
+      const raw = JSON.parse($('s-json').value);
+      saved.set('settings', raw);
+      settings = loadSettings();
+      applyAllSettings();
+      syncSettingsUI();
+      $('s-json').value = 'imported';
+    } catch { $('s-json').value = 'invalid JSON'; }
+  });
+  $('s-reset').addEventListener('click', () => {
+    if (!confirm('Reset all settings to their defaults?')) return;
+    saved.remove('settings');
+    settings = { ...DEFAULT_SETTINGS, crosshairColor: PALETTE.accent };
+    applyAllSettings();
+    syncSettingsUI();
+  });
+  $('p-name').addEventListener('change', event => {
+    profile.name = (event.target.value.trim().slice(0, 14) || 'PLAYER').toUpperCase();
+    saved.set('profile', profile);
+    event.target.value = profile.name;
+  });
+  // Clicked buttons must not keep focus, or Space would press them again while starting a round.
+  document.addEventListener('click', event => { const button = event.target.closest('button'); if (button) button.blur(); });
+  // Typing in a field must not reach the game's key handling.
+  addEventListener('keydown', event => {
+    if (event.target instanceof HTMLElement && event.target.matches('input, textarea, select')) event.stopPropagation();
+  }, true);
+  // Fullscreen from the gesture itself, so the browser allows it.
+  addEventListener('keydown', event => {
+    if (event.code !== 'KeyF' || event.repeat || (event.target instanceof HTMLElement && event.target.matches('input, textarea, select'))) return;
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+}
+let modeTime = 0, playSaveTimer = 0;
+
+
 function canvasTexture(w, h, draw) {
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
@@ -461,15 +919,69 @@ function build() {
   buildTracers();
   buildLasers();
   buildSparks();
-  selectMap(0);
+  selectMap(Math.max(0, MAPS.findIndex(map => map.name === settings.map)));
+  wireMenu();
+  applyAllSettings();
 }
 
 // ---- maps ----
+// Decoration that changes with the quality setting. All of it is original and built from boxes.
+const MAP_DECOR = {
+  DUST: [
+    { role: 'wood', x: -3.2, z: -15.2, w: 0.7, h: 3.2, d: 0.7, solid: true },
+    { role: 'wood', x: 3.2, z: -15.2, w: 0.7, h: 3.2, d: 0.7, solid: true },
+    { role: 'wood', x: 0, z: -15.2, w: 7.1, h: 0.55, d: 0.9, y: 3.2 },
+    { role: 'accent', x: 9, z: 8.5, w: 5, h: 0.12, d: 3, y: 2.6 },
+    { role: 'wood', x: 6.7, z: 9.8, w: 0.18, h: 2.6, d: 0.18, solid: true },
+    { role: 'wood', x: 11.3, z: 9.8, w: 0.18, h: 2.6, d: 0.18, solid: true },
+    { role: 'wood', x: 9, z: 8.5, w: 3.4, h: 0.85, d: 1.3, solid: true },
+    { role: 'dark', x: -15.45, z: -6, w: 0.3, h: 1.5, d: 1.9, y: 1.3, flat: true },
+    { role: 'glow', x: -15.28, z: -6, w: 0.12, h: 1.1, d: 1.5, y: 1.5, flat: true },
+    { role: 'dark', x: -15.45, z: 0, w: 0.3, h: 1.5, d: 1.9, y: 1.3, flat: true },
+    { role: 'glow', x: -15.28, z: 0, w: 0.12, h: 1.1, d: 1.5, y: 1.5, flat: true },
+    { role: 'metal', x: -13.5, z: -2, w: 1.6, h: 0.9, d: 2.4, solid: true },
+  ],
+  OFFICE: [
+    { role: 'wood', x: 0, z: 6.6, w: 5, h: 1.05, d: 0.8, solid: true },
+    { role: 'accent', x: 0, z: 6.6, w: 5.2, h: 0.08, d: 1.0, y: 1.05 },
+    { role: 'accent', x: 0, z: 7.2, w: 3, h: 0.4, d: 0.08, y: 1.9, flat: true },
+    { role: 'wood', x: -9.5, z: -12.5, w: 2.4, h: 0.75, d: 1.1, solid: true },
+    { role: 'glow', x: -9.5, z: -12.9, w: 0.6, h: 0.4, d: 0.08, y: 1.15, flat: true },
+    { role: 'dark', x: -9.5, z: -12.1, w: 0.5, h: 0.9, d: 0.5, solid: true },
+    { role: 'wood', x: 10.5, z: -12.5, w: 2.4, h: 0.75, d: 1.1, solid: true },
+    { role: 'glow', x: 10.5, z: -12.9, w: 0.6, h: 0.4, d: 0.08, y: 1.15, flat: true },
+    { role: 'metal', x: 14.5, z: 2, w: 0.8, h: 1.5, d: 1.1, solid: true },
+    { role: 'metal', x: 14.5, z: 3.4, w: 0.8, h: 1.5, d: 1.1, solid: true },
+    { role: 'glow', x: 0, z: 0, w: 2.5, h: 0.06, d: 0.6, y: 3.3, flat: true },
+    { role: 'glow', x: -5, z: 4, w: 2.5, h: 0.06, d: 0.6, y: 3.3, flat: true },
+  ],
+  NUKE: [
+    { role: 'hazard', x: 0, z: -1.8, w: 4.4, h: 0.02, d: 0.25 },
+    { role: 'hazard', x: 0, z: -6.2, w: 4.4, h: 0.02, d: 0.25 },
+    { role: 'hazard', x: 8, z: 12, w: 4, h: 0.02, d: 0.3 },
+    { role: 'metal', x: 14.6, z: -2, w: 0.5, h: 0.35, d: 12, y: 2.4, flat: true },
+    { role: 'metal', x: -14.6, z: -2, w: 0.5, h: 0.35, d: 12, y: 2.4, flat: true },
+    { role: 'metal', x: 10, z: -13.5, w: 3, h: 1.8, d: 2, solid: true },
+    { role: 'accent', x: 10, z: -13.5, w: 2.2, h: 0.4, d: 1.2, y: 1.8 },
+    { role: 'dark', x: -10, z: -13.5, w: 3, h: 1.2, d: 2, solid: true },
+    { role: 'glow', x: -10, z: -12.4, w: 1.2, h: 0.5, d: 0.1, y: 0.6 },
+    { role: 'metal', x: -6, z: 14.5, w: 2, h: 1.2, d: 0.8, solid: true },
+  ],
+};
+
 function buildMaps() {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const crateMaterial = new THREE.MeshStandardMaterial({ map: makeCrateTexture(), roughness: 0.85 });
   const barrelGeometry = new THREE.CylinderGeometry(0.45, 0.45, 1.3, 14);
   const barrelMaterial = new THREE.MeshStandardMaterial({ color: mix(PALETTE.red, PALETTE.background, 0.25), roughness: 0.6, metalness: 0.3 });
+  const decorMaterials = {
+    wood: new THREE.MeshStandardMaterial({ color: mix(PALETTE.orange, PALETTE.background, 0.35), roughness: 0.9 }),
+    metal: new THREE.MeshStandardMaterial({ color: mix(PALETTE.muted, PALETTE.background, 0.15), roughness: 0.6, metalness: 0.4 }),
+    accent: new THREE.MeshStandardMaterial({ color: PALETTE.accent, roughness: 0.7 }),
+    hazard: new THREE.MeshStandardMaterial({ color: PALETTE.yellow, roughness: 0.8 }),
+    glow: new THREE.MeshStandardMaterial({ color: PALETTE.yellow, emissive: PALETTE.yellow, emissiveIntensity: PALETTE.mode === 'dark' ? 1 : 0.15 }),
+    dark: new THREE.MeshStandardMaterial({ color: mix(PALETTE.background, '#000000', 0.25), roughness: 0.8 }),
+  };
 
   for (const map of MAPS) {
     const group = new THREE.Group();
@@ -517,17 +1029,35 @@ function buildMaps() {
       group.add(barrel);
       addC(x, z, 0.45, 0.45, 1.3);
     }
+
+    // Decoration: hidden on the potato preset, so the detail setting does something visible.
+    map.detailGroup = new THREE.Group();
+    map.detailGroup.visible = settings.detail;
+    group.add(map.detailGroup);
+    for (const item of MAP_DECOR[map.name] ?? []) {
+      const mesh = new THREE.Mesh(box, decorMaterials[item.role]);
+      mesh.scale.set(item.w, item.h, item.d);
+      mesh.position.set(item.x, (item.y ?? 0) + item.h / 2, item.z);
+      if (item.ry) mesh.rotation.y = item.ry;
+      mesh.castShadow = !item.flat;
+      mesh.receiveShadow = true;
+      map.detailGroup.add(mesh);
+      if (item.solid) addC(item.x, item.z, item.w / 2, item.d / 2, (item.y ?? 0) + item.h);
+    }
   }
 }
 
 function selectMap(index) {
   mapIndex = index;
-  MAPS.forEach((map, i) => { map.group.visible = i === index; });
+  MAPS.forEach((map, i) => {
+    map.group.visible = i === index;
+    if (map.detailGroup) map.detailGroup.visible = i === index && settings.detail;
+  });
   colliders.length = 0;
   colliders.push(...MAPS[index].colliders);
   player.pos.set(MAPS[index].start[0], 0, MAPS[index].start[1]);
-  $('mapname').textContent = MAPS[index].name;
-  $('wave').textContent = `${MAPS[index].name} · WAVE ${Math.max(1, wave)}`;
+  const label = $('mapname');
+  if (label) label.textContent = MAPS[index].name;
 }
 
 // ---- shared geometry and materials ----
@@ -851,7 +1381,7 @@ function spawnEnemy() {
   collide(group.position, 0.45 * type.scale);
   group.rotation.y = Math.atan2(player.pos.x - spot.x, player.pos.z - spot.z);
   scene.add(group);
-  const hp = Math.round(type.hp * (1 + wave * 0.06));
+  const hp = Math.round(type.hp * (1 + wave * 0.06) * DIFFICULTY[settings.difficulty].hp);
   enemies.push({
     type,
     name: type.names[Math.floor(random() * type.names.length)],
@@ -864,24 +1394,23 @@ function spawnEnemy() {
     speed: type.speed + Math.min(wave * 0.08, 1.2),
     hold: type.hold,
   });
-  sound(160, 0.12, 'triangle', 420, 0.05);
+  playFx(160, 0.12, 'triangle', 420, 0.05);
 }
 
 function nextWave() {
   wave++;
-  toSpawn = 3 + wave;
+  toSpawn = Math.max(1, Math.round((3 + wave) * DIFFICULTY[settings.difficulty].count));
   spawnCap = Math.min(3 + wave, 9);
   spawnTimer = wave === 1 ? 1.4 : 0.6;
   waveDelay = 0;
-  $('wave').textContent = `${MAPS[mapIndex].name} · WAVE ${wave}`;
   $('banner').textContent = `WAVE ${wave}`;
   banner = 2.2;
   if (wave > 1) {
     player.hp = Math.min(100, player.hp + 20);
     WEAPONS.forEach((w, i) => { ammoState[i].reserve += w.mag * 2; });
-    sound(523, 0.12, 'triangle', 523, 0.08);
-    sound(659, 0.12, 'triangle', 659, 0.08);
-    sound(784, 0.16, 'triangle', 784, 0.08);
+    playFx(523, 0.12, 'triangle', 523, 0.08);
+    playFx(659, 0.12, 'triangle', 659, 0.08);
+    playFx(784, 0.16, 'triangle', 784, 0.08);
   }
 }
 
@@ -890,8 +1419,8 @@ let banner = 0;
 function damageEnemy(enemy, amount, head) {
   enemy.hp -= amount;
   enemy.punch = 1;
-  if (head) sound(1400, 0.05, 'square', 2000, 0.09);
-  else sound(1000, 0.04, 'square', 1300, 0.06);
+  if (head) playFx(1400, 0.05, 'square', 2000, 0.09);
+  else playFx(1000, 0.04, 'square', 1300, 0.06);
   if (enemy.hp <= 0) killEnemy(enemy, head);
 }
 
@@ -901,11 +1430,16 @@ function killEnemy(enemy, head) {
   enemy.hpBar.visible = false;
   kills++;
   score += enemy.type.points;
-  addFeed(`YOU > BOT ${enemy.name}${head ? ' · HEADSHOT' : ''}`, head);
+  profile.kills++;
+  profile.xp += 12 * enemy.type.points;
+  if (weapon === 2) profile.sniperKills++;
+  saved.set('profile', profile);
+  checkAchievements();
+  addFeed(`${profile.name || 'YOU'} > BOT ${enemy.name}${head ? ' · HEADSHOT' : ''}`, head);
   addSparks(enemy.group.position.clone().setY(1.1 * enemy.type.scale), 10, enemy.type.color);
-  noise(0.25, 0.2, 900);
-  sound(260, 0.18, 'triangle', 70, 0.1);
-  if (head) sound(1800, 0.1, 'triangle', 2400, 0.06);
+  playN(0.25, 0.2, 900);
+  playFx(260, 0.18, 'triangle', 70, 0.1);
+  if (head) playFx(1800, 0.1, 'triangle', 2400, 0.06);
   if (toSpawn === 0 && aliveCount() === 0) waveDelay = 2.2;
 }
 
@@ -922,31 +1456,36 @@ function enemyShoot(enemy, distance) {
   const to = new THREE.Vector3(player.pos.x, 1.45, player.pos.z);
   let chance = type.chance(distance);
   if (bobAmp > 0.3) chance *= 0.7;        // strafing helps
+  if (player.crouching) chance *= 0.85;   // crouching helps too
   const hit = random() < chance;
   const end = to.clone();
   if (!hit) end.add(new THREE.Vector3((random() - 0.5) * 4, (random() - 0.5) * 2, (random() - 0.5) * 4));
   addTracer(from, end, type.color);
-  if (type.label === 'MARKSMAN') noise(0.12, 0.22, 1500);
-  noise(0.05, 0.1, 1800);
-  sound(type.label === 'HEAVY' ? 180 : 300, 0.05, 'square', 150, 0.05);
+  if (type.label === 'MARKSMAN') playN(0.12, 0.22, 1500);
+  playN(0.05, 0.1, 1800);
+  playFx(type.label === 'HEAVY' ? 180 : 300, 0.05, 'square', 150, 0.05);
   if (hit) {
-    player.hp -= (type.damage[0] + random() * (type.damage[1] - type.damage[0])) * (1 + wave * 0.02);
+    player.hp -= (type.damage[0] + random() * (type.damage[1] - type.damage[0])) * (1 + wave * 0.02) * DIFFICULTY[settings.difficulty].damage;
     hurt = Math.min(1, hurt + 0.35);
     shake = 0.35;
-    noise(0.18, 0.2, 500);
-    sound(160, 0.15, 'sawtooth', 80, 0.12);
+    playN(0.18, 0.2, 500);
+    playFx(160, 0.15, 'sawtooth', 80, 0.12);
     if (player.hp <= 0) die();
   }
 }
 
 function die() {
   if (state !== 'playing') return;
-  noise(0.6, 0.35, 400);
-  sound(110, 0.6, 'sawtooth', 40, 0.2);
+  playN(0.6, 0.35, 400);
+  playFx(110, 0.6, 'sawtooth', 40, 0.2);
   shake = 0.9;
   mouseDown = false;
   mouseRight = false;
-  endRound(false, { title: 'ELIMINATED', detail: `Wave ${wave} · ${score} points · ${kills} kills` });
+  recordMatch();
+  const detail = settings.mode === 'time'
+    ? `${score} points · ${kills} kills`
+    : `Wave ${wave} · ${score} points · ${kills} kills`;
+  endRound(false, { title: 'ELIMINATED', detail });
   try { document.exitPointerLock(); } catch {}
 }
 
@@ -955,7 +1494,7 @@ function startReload() {
   const weaponNow = WEAPONS[weapon], ammo = ammoState[weapon];
   if (player.reload > 0 || ammo.mag >= weaponNow.mag || ammo.reserve <= 0) return;
   player.reload = weaponNow.reload;
-  noise(0.04, 0.12, 1800);
+  playN(0.04, 0.12, 1800);
 }
 
 function shoot() {
@@ -966,14 +1505,14 @@ function shoot() {
   recoil = weaponNow.kick;
   weaponNow.fire();
 
-  const origin = new THREE.Vector3(player.pos.x, EYE, player.pos.z);
+  const origin = new THREE.Vector3(player.pos.x, player.eye, player.pos.z);
   const direction = new THREE.Vector3(
     -Math.cos(player.pitch) * Math.sin(player.yaw),
     Math.sin(player.pitch),
     -Math.cos(player.pitch) * Math.cos(player.yaw),
   );
   const scopedNow = weaponNow.zoom && mouseRight;
-  const spread = weaponNow.spread * (scopedNow ? 0.15 : 1) * (bobAmp > 0.3 ? 1.5 : 1);
+  const spread = weaponNow.spread * (scopedNow ? 0.15 : 1) * (bobAmp > 0.3 ? 1.5 : 1) * (player.crouching ? 0.7 : 1);
   direction.x += (random() - 0.5) * spread;
   direction.y += (random() - 0.5) * spread;
   direction.z += (random() - 0.5) * spread;
@@ -1008,6 +1547,8 @@ function reset() {
   player.yaw = 0;
   player.pitch = 0;
   player.hp = 100;
+  player.eye = EYE;
+  player.crouching = false;
   player.reload = 0;
   player.cooldown = 0;
   player.switchTimer = 0;
@@ -1024,17 +1565,28 @@ function reset() {
   mouseDown = mouseRight = false;
   muzzle = recoil = hitFlash = hurt = bob = bobAmp = banner = 0;
   stepTimer = 0;
+  modeTime = TIME_LIMIT;
   score = 0;
-  nextWave();
+  if (settings.mode === 'explore') {
+    wave = 1;
+    toSpawn = 0;
+    spawnCap = 0;
+    spawnTimer = 0;
+    waveDelay = 0;
+    $('banner').textContent = `EXPLORE ${MAPS[mapIndex].name}`;
+    banner = 1.8;
+  } else {
+    nextWave();
+  }
 }
 
 function update(dt) {
   const scopedNow = weapon === 2 && mouseRight;
 
   // Look: the mouse when it is locked, the arrow keys always.
-  const sensitivity = 0.0022 * (scopedNow ? 0.45 : 1);
+  const sensitivity = 0.0022 * (scopedNow ? 0.45 : 1) * settings.sensitivity;
   player.yaw -= lookX * sensitivity;
-  player.pitch = clamp(player.pitch - lookY * sensitivity, -1.25, 1.25);
+  player.pitch = clamp(player.pitch - lookY * sensitivity * (settings.invertY ? -1 : 1), -1.25, 1.25);
   lookX = lookY = 0;
   player.yaw -= ((isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0)) * 2.6 * dt;
 
@@ -1046,14 +1598,18 @@ function update(dt) {
   let mz = -cos * forward - sin * strafe;
   const length = Math.hypot(mx, mz);
   if (length > 0) { mx /= length; mz /= length; }
-  player.pos.x += mx * 7 * dt;
-  player.pos.z += mz * 7 * dt;
+  player.crouching = isHeld('crouch');
+  const sprinting = isHeld('sprint') && forward > 0 && !player.crouching;
+  const speed = player.crouching ? 3.6 : sprinting ? 9.5 : 7;
+  player.pos.x += mx * speed * dt;
+  player.pos.z += mz * speed * dt;
   collide(player.pos, 0.4);
-  bobAmp = THREE.MathUtils.damp(bobAmp, length > 0 ? 1 : 0, 8, dt);
-  bob += dt * 9 * (0.4 + bobAmp);
+  player.eye = THREE.MathUtils.damp(player.eye, player.crouching ? 1.05 : EYE, 10, dt);
+  bobAmp = THREE.MathUtils.damp(bobAmp, length > 0 ? (sprinting ? 1.4 : 1) : 0, 8, dt);
+  bob += dt * (sprinting ? 12 : 9) * (0.4 + bobAmp);
   if (length > 0) {
     stepTimer -= dt;
-    if (stepTimer <= 0) { noise(0.05, 0.05, 700); stepTimer = 0.38; }
+    if (stepTimer <= 0) { playN(0.05, 0.05, 700); stepTimer = 0.38; }
   }
 
   // Switch weapons (1, 2, 3).
@@ -1063,7 +1619,7 @@ function update(dt) {
       player.reload = 0;
       player.cooldown = Math.max(player.cooldown, 0.2);
       player.switchTimer = 0.35;
-      noise(0.03, 0.08, 2000);
+      playN(0.03, 0.08, 2000);
     }
   }
 
@@ -1075,7 +1631,7 @@ function update(dt) {
       const take = Math.min(weaponNow.mag - ammo.mag, ammo.reserve);
       ammo.mag += take;
       ammo.reserve -= take;
-      noise(0.04, 0.12, 2200);
+      playN(0.04, 0.12, 2200);
     }
   }
   if (wasPressed('reload')) startReload();
@@ -1090,6 +1646,21 @@ function update(dt) {
     if (ammo.mag > 0) shoot();
     else startReload();
   }
+
+  // Mode rules and playtime.
+  profile.seconds += dt;
+  playSaveTimer += dt;
+  if (playSaveTimer >= 30) { playSaveTimer = 0; saved.set('profile', profile); }
+  if (settings.mode === 'time') {
+    modeTime -= dt;
+    if (modeTime <= 0) {
+      modeTime = 0;
+      recordMatch();
+      endRound(false, { title: 'TIME UP', detail: `${score} points · ${kills} kills` });
+      return;
+    }
+  }
+  if (settings.mode === 'explore') return;
 
   // Waves.
   if (toSpawn > 0) {
@@ -1164,17 +1735,22 @@ function update(dt) {
 }
 
 // ---- what is drawn every frame, in every state: looks only, no rules ----
+const _hudText = {};
+function setText(id, text) { if (_hudText[id] === text) return; _hudText[id] = text; $(id).textContent = text; }
+const formatClock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+let fpsFrames = 0, fpsElapsed = 0, fpsValue = 0;
+
 function draw(dt) {
   clockT += dt;
   if (state !== 'playing') { lookX = 0; lookY = 0; mouseDown = false; mouseRight = false; }
 
   // Camera.
-  camera.position.set(player.pos.x, EYE, player.pos.z);
+  camera.position.set(player.pos.x, player.eye, player.pos.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
 
   // Sniper scope: narrow the field of view, hide the gun.
   const scopedNow = weapon === 2 && mouseRight && state === 'playing';
-  const targetFov = scopedNow ? 26 : 72;
+  const targetFov = scopedNow ? 26 : settings.fov;
   if (Math.abs(camera.fov - targetFov) > 0.05) {
     camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 16, dt);
     camera.updateProjectionMatrix();
@@ -1264,17 +1840,35 @@ function draw(dt) {
   hurt = Math.max(0, hurt - dt * 1.4);
   hitFlash = Math.max(0, hitFlash - dt);
 
-  // HUD.
-  $('hpfill').style.width = Math.max(0, player.hp) + '%';
-  $('hpfill').style.background = player.hp > 40 ? PALETTE.green : PALETTE.red;
-  $('hptext').textContent = Math.max(0, Math.round(player.hp));
-  $('wname').textContent = WEAPONS[weapon].name;
-  $('mag').textContent = player.reload > 0 ? 'RELOAD' : ammoState[weapon].mag;
-  $('reserve').textContent = '/ ' + ammoState[weapon].reserve;
-  $('hurt').style.opacity = hurt;
-  $('cross').classList.toggle('show', state === 'playing' && !scopedNow);
-  $('cross').classList.toggle('hit', hitFlash > 0);
-  $('scope').classList.toggle('show', scopedNow);
+  // HUD, batched: only touch the DOM when a value actually changes.
+  autoQuality(dt);
+  updateAmbience();
+  fpsFrames++;
+  fpsElapsed += dt;
+  if (fpsElapsed >= 0.5) { fpsValue = Math.round(fpsFrames / fpsElapsed); fpsFrames = 0; fpsElapsed = 0; }
+  if (settings.showFps) setText('fps', `${fpsValue} FPS · ${fpsValue ? (1000 / fpsValue).toFixed(1) : '--'} ms · ${renderer.info.render.calls} calls · ${renderer.info.render.triangles} tris${fpsValue < 40 ? ' · SLOW' : ''}`);
+  const hpValue = Math.max(0, Math.round(player.hp));
+  if (_hudText.hp !== hpValue) {
+    _hudText.hp = hpValue;
+    $('hpfill').style.width = hpValue + '%';
+    $('hpfill').style.background = hpValue > 40 ? PALETTE.green : PALETTE.red;
+    $('hptext').textContent = hpValue;
+  }
+  setText('wname', WEAPONS[weapon].name);
+  setText('mag', player.reload > 0 ? 'RELOAD' : String(ammoState[weapon].mag));
+  setText('reserve', '/ ' + ammoState[weapon].reserve);
+  let waveText = MAPS[mapIndex].name;
+  if (settings.mode === 'time') waveText += ' · ' + formatClock(modeTime);
+  else if (settings.mode === 'explore') waveText += ' · EXPLORE';
+  else waveText += ' · WAVE ' + Math.max(1, wave);
+  setText('wave', waveText);
+  const hurtRounded = Math.round(hurt * 20) / 20;
+  if (_hudText.hurt !== hurtRounded) { _hudText.hurt = hurtRounded; $('hurt').style.opacity = hurtRounded; }
+  const crossShow = state === 'playing' && !scopedNow;
+  if (_hudText.crossShow !== crossShow) { _hudText.crossShow = crossShow; $('cross').classList.toggle('show', crossShow); }
+  const crossHit = hitFlash > 0;
+  if (_hudText.crossHit !== crossHit) { _hudText.crossHit = crossHit; $('cross').classList.toggle('hit', crossHit); }
+  if (_hudText.scope !== scopedNow) { _hudText.scope = scopedNow; $('scope').classList.toggle('show', scopedNow); }
 }
 
 // Arrow keys on the title screen choose the map.
@@ -1284,6 +1878,19 @@ function screenInput(code) {
   if (code === 'ArrowRight') { selectMap((mapIndex + 1) % MAPS.length); return true; }
   return false;
 }
+
+// Read-only handles for automated tests (omarchy agent look / playwright).
+// They expose the running game so checks can read FPS, draw calls and state without changing it.
+window.__strike = {
+  renderer, scene, camera, player, enemies, MAPS, WEAPONS, ammoState,
+  get mapIndex() { return mapIndex; },
+  get weapon() { return weapon; },
+  get wave() { return wave; },
+  get score() { return score; },
+  get state() { return state; },
+  get settings() { return settings; },
+  get profile() { return profile; },
+};
 
 // =============================================================================
 // THE FRAME, PART TWO: screens, rounds and the loop. Keep it.

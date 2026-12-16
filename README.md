@@ -1,61 +1,41 @@
-# STRIKE
+# STRIKE 2.0
 
-A first-person arena shooter made for **Game Vibes** (Omarchy). You stand in a walled arena while enemy bots spawn in waves, walk toward you and shoot back. Clear a wave and the next one comes, bigger and stronger.
+Classic FPS. Modern Polish. Built for Low-End PCs.
 
-It is one HTML file: three.js draws the 3D world, the sound is synthesized with Web Audio, and the whole game plays offline from a file.
+A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy), designed for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
 
-## Features
+## What is new in 2.0
 
-- First-person view with mouse aim (or keyboard-only with the arrow keys)
-- 3 weapons, each with its own magazine and reserve ammo
-- 4 bot types with different speed, size, health, range and damage
-- 3 maps with different layouts and colours
-- Endless waves that get harder
-- Saved best score, kill feed, wave banner, hit markers
-- Follows the desktop theme (dark and light), plays with sound on or off
+- **Main menu** with PLAY, SELECT MAP, SETTINGS, PROFILE, CONTROLS and EXIT, plus the classic dark PC-game look.
+- **Graphics presets** (POTATO / LOW / MEDIUM / HIGH) with resolution scale, shadows, draw distance and decoration detail, plus **automatic quality** that lowers resolution when frame time rises and restores it when there is headroom.
+- **Settings persistence** (versioned and validated), export/import as JSON, reset to defaults.
+- **Player profile**: name, level and XP, kills, matches, playtime, maps played and achievements, saved locally.
+- **Game modes**: SURVIVAL (endless waves), TIME CHALLENGE (2 minutes), FREE EXPLORATION (no opponents), plus EASY / NORMAL / HARD difficulty.
+- **HUD upgrades**: map name, wave or timer, weapon name and ammo, FPS counter option, custom crosshair colour and size, HUD scale.
+- **Movement**: sprint (Shift) and crouch (C) with a smooth camera height change, crouch accuracy bonus and lower chance to be hit.
+- **Map detail layers** for DUST (desert town), OFFICE (commercial office) and NUKE (industrial facility), hidden on the potato preset.
+- **Batched HUD updates** (DOM only touched when a value changes), per-sound volume control, low ambience wind loop.
+- Fullscreen (F), mouse sensitivity, invert Y and field of view settings.
 
-## Weapons (press 1 / 2 / 3)
+## System requirements
 
-| Slot | Weapon | Magazine | Reserve | Rate | Notes |
-|---|---|---|---|---|---|
-| 1 | Pistol | 12 | 48 | semi-auto | fast, light recoil |
-| 2 | Rifle | 30 | 90 | automatic | starting weapon |
-| 3 | Sniper | 5 | 25 | slow | one-shot kill; right mouse scopes in |
+- A WebGL browser (Chromium/Firefox) and a desktop with Omarchy for the launcher integration.
+- Tested target: 1366×768, 60 Hz, Intel HD Graphics 6000, Intel i5-5250U, 8 GB RAM.
+- No server, no npm, no internet needed to play.
 
-- `R` reloads (each weapon reloads at a different speed).
-- You can switch weapons mid-reload; the reload is cancelled.
-- Reserve ammo for every weapon grows at the start of each new wave.
+## Recommended settings for a Dell Inspiron 5558
 
-## Bots
+- Preset **LOW** (0.75 render scale, shadows off) or **POTATO** if the FPS counter shows less than 40.
+- Keep **automatic quality** on.
+- FPS counter on while tuning.
 
-| Bot | Colour | Health | Speed | Behaviour | Points |
-|---|---|---|---|---|---|
-| Rifler | red | 100 | normal | walks to mid range and shoots | 1 |
-| Rusher | orange | 60 | very fast | small, closes in for close shots | 1 |
-| Marksman | magenta | 80 | slow | keeps its distance, shows a laser sight before firing | 2 |
-| Heavy | yellow | 200 | slow | big body, heavy hits, takes many shots | 3 |
+## Installation
 
-- Body shots do 40 damage with the rifle; headshots do 100 (one shot).
-- Each wave adds more bots, and their health grows a little.
-- A bot shows a small health bar above its head after it is hit.
+```bash
+omarchy games vibes install <repo-url>
+```
 
-## Maps (press left / right on the title screen)
-
-| Map | Look |
-|---|---|
-| DUST | sandy courtyard, wooden crates, barrels |
-| OFFICE | blue floor, desk-like cover, tight corners |
-| NUKE | green floor, a big central reactor block |
-
-Crates and barrels block both you and bullets, so use them as cover.
-
-## Waves and scoring
-
-- Wave 1 starts with a few bots; every wave spawns more and tougher ones.
-- At the start of a new wave you get +20 health and extra ammo.
-- Score is points: rifler/rusher 1, marksman 2, heavy 3.
-- Your best score is saved and shown in the top right.
-- The game ends when your health reaches zero. The end screen shows the wave, points and kills.
+Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE**. Without Game Vibes, unzip the files into a folder inside a `vibes` directory that has `three.min.js` one level up, then open `index.html`.
 
 ## Controls
 
@@ -68,40 +48,63 @@ Crates and barrels block both you and bullets, so use them as cover.
 | Right mouse | Scope, with the sniper |
 | 1 / 2 / 3 | Pistol, rifle, sniper |
 | R | Reload |
+| Shift | Sprint |
+| C | Crouch |
+| F | Fullscreen |
 | Esc / P | Pause, resume |
 | M | Sound on or off |
-| ? | Help |
+| ? | Help overlay |
 | Q | Back to Game Vibes (when paused) |
 
-## Install
+On the title screen, ← → change the map.
 
-Game Vibes installs games from a git repository that has `index.html` and `icon.svg` at the root, named `omarchy-<name>-game` so it installs as `<name>`.
+## Weapons
 
-```bash
-omarchy games vibes install <repo-url>
-```
+| Slot | Weapon | Magazine | Notes |
+|---|---|---|---|
+| 1 | Pistol | 12 | semi-auto |
+| 2 | Rifle | 30 | automatic, starting weapon |
+| 3 | Sniper | 5 | one-shot kill, right mouse scopes |
 
-Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE**.
+## Bots
 
-Without Game Vibes, unzip the files into a folder inside a `vibes` directory that has `three.min.js` one level up, then open `index.html` in a browser.
+Rifler (red), Rusher (orange, fast and close), Marksman (magenta, keeps distance, laser sight), Heavy (yellow, big and tough). Points: 1 / 1 / 2 / 3.
 
-## Share it
+## Maps
 
-```bash
-git clone <repo-url>
-omarchy games vibes install <repo-url>
-```
+DUST, OFFICE and NUKE, each with its own colour scheme, cover and decoration layer.
 
-Or send the zip: unzip it into `~/Games/vibes/strike/`.
+## Graphics presets
+
+| Preset | Render scale | Shadows | Notes |
+|---|---|---|---|
+| POTATO | 50% | off | minimum detail, decor hidden |
+| LOW (default) | 75% | off | recommended for this laptop |
+| MEDIUM | 85% | on | more detail |
+| HIGH | 100% | on | native resolution |
+
+## GPU troubleshooting
+
+The game runs on whatever WebGL renderer the browser picks. On this laptop that is normally Mesa Intel HD Graphics 6000. If the FPS counter shows a very low number, check that hardware acceleration is on in the browser, lower the preset, or set the render scale to 50%. The NVIDIA 920M with nouveau is not assumed to be faster.
+
+## Sharing
+
+The game is shared as a git repository with `index.html` and `icon.svg` at the root, named `omarchy-<name>-game`. See `screenshots/` for pictures.
+
+## Performance
+
+See `PERFORMANCE.md` for measured numbers and their limits, and `CHANGELOG.md` for the change list.
 
 ## Files
 
-- `index.html` - the whole game, one file
+- `index.html` - the whole game
 - `icon.svg` - the Game Vibes icon
-- `README.md` - this file
+- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md` - docs
+- `screenshots/` - menu, settings, maps, profile and the three maps
 
-## Made with
+## Credits
 
-- three.js 0.180 for the 3D drawing
-- Web Audio for every sound (no audio files)
-- The Omarchy Game Vibes template frame (screens, pause, restart, theming, back to the game list)
+- three.js 0.180 for 3D rendering.
+- Web Audio for every sound (no audio files).
+- The Omarchy Game Vibes template frame (screens, pause, restart, theming, back to the game list).
+- All art is procedural and original; no Valve assets are used.
