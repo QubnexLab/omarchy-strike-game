@@ -1,11 +1,21 @@
-# STRIKE 2.5
+# STRIKE 2.6
 
-Classic Visuals. Consistent Performance. Complete Experience.
+Final Polish. Reliable Performance. Ready for Release.
 
 A lightweight, offline, first-person arcade shooter for **Game Vibes** (Omarchy), built for old
 laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 1366×768, 8 GB RAM).
 One HTML file, three.js, Web Audio, no network. Fictional and stylized: no real-world weapons,
 tactics or violence beyond arcade hit markers.
+
+Status: **2.6.0-rc.1 release candidate**. See `KNOWN_ISSUES.md` and `MANUAL_TEST_CHECKLIST.md`.
+
+## What is new in 2.6
+
+- **Optional gamepad support** (standard mapping, dead zone and sensitivity, menu navigation).
+- **Six interface themes**: classic, desert amber, industrial blue, monochrome, retro green, high contrast.
+- **Profile export/import** with validation and confirmation, plus a separate profile reset.
+- **Adaptive quality information** and crosshair reset.
+- **Objective polish**: course countdown, medals and best time in the HUD.
 
 ## What is new in 2.5
 
@@ -90,8 +100,10 @@ in Customization.
 
 ## Gamepad
 
-Gamepad support is not implemented: no controller was available to test it, and untested claims
-are not made here.
+Optional: a standard gamepad can be used when one is connected (Settings › Controls). Left stick
+moves, right stick looks, A confirms/jumps, B cancels/pauses, RT fires, Start pauses. Dead zone and
+sensitivity are adjustable. It was tested with synthetic input only: no physical controller was
+available, so hardware compatibility is **NOT TESTED**. Keyboard and mouse always work.
 
 ## Weapons
 

@@ -3,17 +3,58 @@
 Measured on the Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM,
 1366x768 @ 60 Hz, Omarchy, Hyprland).
 
-## STRIKE 2.5 - frame consistency and the 2.4 comparison (current)
+## STRIKE 2.6 - 60 Hz comparison of 2.4, 2.5 and 2.6 (current)
 
-Method: both builds ran the same benchmark (10 s warm-up excluded, fixed quality, explore
-mode, 30 s duration) through the GPU-backed browser at 1366x768, LOW 75%, back to back in the
-same session. The 2.4 build came from a clean git worktree of commit `8e612d3`.
+Conditions: **AC power** (`AC/online = 1`, battery charging), display mode 1366x768 at
+60.016 Hz, the GPU-backed browser, 30 s benchmark runs, LOW 75%, fixed quality (no adaptive
+scaling), explore mode, unlimited FPS. Each build ran from an isolated git worktree at its own
+commit (2.4 = `8e612d3`, 2.5 = `814001d`, 2.6 = the current tree). Renderer for every run:
+`ANGLE (Intel, Mesa Intel(R) HD Graphics 6000 (BDW GT3), OpenGL ES 3.2)`, drawing buffer 1024x576.
 
-**Important environment note:** this session ran on battery power, and the browser delivered
-`requestAnimationFrame` at 30 Hz (median frame time exactly 33.3 ms) for *both* builds. The
-figures below therefore compare frame-time distributions at a 30 Hz cap, not peak throughput.
-They are not comparable with the 60 Hz matrix further down, which was measured when the browser
-ran at 60 Hz.
+| Run | Avg FPS | Median | P95 | P99 | 1% low | Calls | Tris |
+|---|---|---|---|---|---|---|---|
+| 2.4 DUST | 60.0 | 16.7 | 19.1 | 21.0 | 41.5 | 21 | 884 |
+| 2.5 DUST | 56.4 | 16.8 | 25.2 | 46.0 | 18.1 | 21 | 884 |
+| 2.6 DUST | 59.8 | 16.7 | 19.7 | 22.1 | 35.1 | 21 | 884 |
+| 2.4 OFFICE | 59.8 | 16.7 | 20.1 | 22.5 | 35.9 | 22 | 760 |
+| 2.5 OFFICE | 59.7 | 16.7 | 19.4 | 21.9 | 32.3 | 22 | 760 |
+| 2.6 OFFICE | 59.8 | 16.7 | 19.2 | 21.4 | 36.7 | 22 | 760 |
+| 2.4 NUKE | 59.8 | 16.7 | 19.9 | 23.0 | 34.5 | 20 | 776 |
+| 2.5 NUKE | 59.7 | 16.7 | 20.5 | 23.1 | 32.8 | 20 | 776 |
+| 2.6 NUKE | 59.8 | 16.7 | 19.2 | 22.3 | 35.8 | 20 | 764 |
+| 2.4 DUST (repeat) | 59.4 | 16.6 | 20.1 | 25.3 | 28.8 | 21 | 884 |
+| 2.5 DUST (repeat) | 57.4 | 16.7 | 23.1 | 39.6 | 14.0 | 21 | 884 |
+| 2.6 DUST (repeat) | 59.9 | 16.7 | 19.3 | 22.2 | 37.5 | 21 | 884 |
+
+Medians across the four runs per build:
+
+| Build | Avg FPS (median) | 1% low (median) |
+|---|---|---|
+| 2.4 | 59.8 | 35.2 |
+| 2.5 | 58.6 | 25.2 |
+| 2.6 | 59.8 | 36.3 |
+
+Reading, honestly:
+
+- Averages are 56-60 for every build; the display's 60 Hz vsync ceiling is the limiting factor.
+- The 1% low varies a lot between runs of the same build (2.4: 28.8-41.5; 2.5: 14.0-32.8;
+  2.6: 35.1-37.5). With single 30 s samples this spread is larger than any difference between
+  builds, so these numbers do **not** prove that 2.6 is faster. The two 2.5 DUST runs were the
+  outliers; they could be background system load as much as the build.
+- 2.6 shows no regression against 2.4, and its repeated DUST samples are the most consistent of
+  the three (35.1 and 37.5).
+- **60 FPS is not locked** on this GPU: hitches still occur.
+
+## STRIKE 2.5 - 30 Hz battery session (historical, superseded)
+
+Method: both builds ran the same benchmark (30 s, fixed quality, explore, LOW 75%) through the
+GPU-backed browser at 1366x768, back to back in the same session. The 2.4 build came from a clean
+git worktree of commit `8e612d3`. This session ran **on battery power**, and the browser delivered
+`requestAnimationFrame` at 30 Hz (median frame time exactly 33.3 ms) for *both* builds. The figures
+compare frame-time distributions at a 30 Hz cap, not peak throughput, and are superseded by the
+60 Hz comparison above. The 30 Hz cadence was not caused by the game: the display mode was
+60.02 Hz, the benchmark forces an unlimited FPS cap, battery saver was off, and the same build
+renders at 60 Hz when on AC (verified later). The browser/compositor throttled under battery power.
 
 | Map | Build | Avg FPS | Median | P95 | P99 | 1% low |
 |---|---|---|---|---|---|---|
@@ -24,27 +65,7 @@ ran at 60 Hz.
 | NUKE | 2.4 | 30.0 | 33.3 | 33.7 | 34.2 | 28.8 |
 | NUKE | 2.5 | 30.0 | 33.3 | 33.9 | 35.2 | 25.7 |
 
-Reading: average FPS is identical (both pinned to the 30 Hz cap), P99 differs by at most 1 ms,
-and the 1% lows differ by 1-3 FPS in both directions, i.e. run-to-run noise. **No regression and
-no measurable gain could be shown in this capped session.** The renderer was
-`ANGLE (Intel, Mesa Intel(R) HD Graphics 6000 (BDW GT3), OpenGL ES 3.2)` for every run.
-
-### What 2.5 changed for frame consistency
-
-- Removed per-call allocations from the simulation hot paths: line of sight, bot fire, player
-  shots, sphere intersection and radar colour strings. These were the largest steady source of
-  garbage-collector pressure (up to hundreds of vector allocations per second in combat).
-- Map textures are uploaded (`renderer.initTexture`) and material programs compiled
-  (`renderer.compile`) while a map loads, so first-use shader compilation and texture uploads do
-  not land in active play.
-- Decoration LOD updates at 2 Hz with hysteresis instead of continuous matrix work.
-- POTATO does not re-render the menu background while the menu is idle.
-- Noise buffers for audio are cached.
-
-The 30 Hz session cap hides short hitches, so these changes are documented as implemented and
-code-verified rather than as a measured FPS gain.
-
-## STRIKE 2.4 hardware benchmark matrix (60 Hz session, historical for 2.5)
+## STRIKE 2.4 hardware benchmark matrix (60 Hz session, historical)
 
 Method: the game's own benchmark panel, launched through the GPU-backed
 `omarchy agent look` browser at the native **1366x768** viewport, 10 s per run, fixed quality
@@ -99,14 +120,18 @@ The four new maps at LOW · 75% (same conditions):
 - MEDIUM/HIGH work too but cost more fill rate for little visible gain.
 - Keep automatic quality on and antialiasing off.
 
-## What was optimized in 2.4
+## What was optimized in 2.5 and 2.6
 
 - Lazy map construction (one map built at startup, two kept in a bounded cache).
 - InstancedMesh for every repeated box: walls, strips, crates and each decoration material.
 - Shared geometry, materials and procedural textures with reference-counted ownership.
 - MeshLambertMaterial for world surfaces, MeshBasicMaterial for emissive signs and lights.
 - Small canvas textures (128 px) generated once and reused; textures never regenerate per frame.
-- Existing pools for tracers, lasers and sparks; cached noise buffers for audio.
+- Zero-allocation hot paths (line of sight, bot fire, player shots, sphere tests, radar colours).
+- Map textures uploaded and shader programs compiled while a map loads.
+- Distance LOD for nonessential decoration at 2 Hz with hysteresis.
+- Static POTATO menu background; POTATO keeps landmark detail.
+- Pools for tracers, lasers and sparks; cached noise buffers for audio.
 - HUD text written only when a value changes; radar redrawn at 10 Hz.
 
 ## Historical measurements (NOT comparable)
@@ -118,7 +143,7 @@ The four new maps at LOW · 75% (same conditions):
 | LOW preset (0.75 scale, shadows off), 60 cap | 38 | 26.2 ms |
 | LOW preset, 30 cap | ~25-30 (OCR noisy, not reliable) | ~40 ms |
 
-Different scene, cap and OCR reading method: not comparable with 2.4 or 2.5.
+Different scene, cap and OCR reading method: not comparable with later releases.
 
 ### STRIKE 2.2 (historical, software renderer)
 
@@ -134,4 +159,4 @@ steady 60 Hz -> 59.9 FPS; 90 x 10 ms + 10 x 100 ms -> 52.6 FPS average and 10 FP
 
 - NVIDIA GeForce 920M (nouveau) was not tested.
 - GPU utilization and clock speeds were not recorded.
-- The 2.5 comparison could not be run at 60 Hz because the session was on battery power.
+- No profiler-attributed root cause for the remaining hitches.

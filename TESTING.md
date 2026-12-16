@@ -1,9 +1,10 @@
 # TESTING
 
-Build: STRIKE 2.5.0
+Build: STRIKE 2.6.0-rc.1
 Date: 2026-12-16
 Hardware: Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM, 1366x768 @ 60 Hz).
-System: Omarchy / Arch Linux, Hyprland, running on battery during this session.
+System: Omarchy / Arch Linux, Hyprland. The 2.6 benchmarks ran on **AC power** with the display at
+60.016 Hz; the earlier 2.5 comparison ran on battery, when the browser delivered 30 Hz.
 
 Two renderers were used and never mixed:
 
@@ -13,47 +14,66 @@ Two renderers were used and never mixed:
 - **Software**: headless Playwright Chromium with SwiftShader. Used only for functional checks
   (menus, modes, physics, resource accounting), never for performance claims.
 
-Legend: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**.
+Legend: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. Test kinds: (A) automated,
+(D) debug-assisted, (M) manual, (H) real hardware.
 
-## Results
+## STRIKE 2.6.0-rc.1 results
 
-| Area | Result | Evidence |
-|---|---|---|
-| Game startup from `file://` | PASS | title screen loads, no console errors |
-| All 7 maps start | PASS | each map selected through the map cards and played |
-| All 6 modes start | PASS | survival, time, explore, course, discover, collect |
-| Exploration Challenge completion | PASS | 7/7 locations, "ALL LOCATIONS FOUND", record stored, +40 XP (debug-assisted teleport through the points; discovery uses the same proximity code exercised by normal movement) |
-| Obstacle course completion | PASS | 9/9 checkpoints, "COURSE COMPLETE", record stored, +50 XP |
-| Collection Challenge completion | PASS | 6/6 pickups, "ALL PICKUPS COLLECTED" (2.4 build; unchanged) |
-| Platform physics | PASS | walked onto a 0.3 m platform, jumped onto a 0.6 m platform (2.4 build; unchanged) |
-| Lazy map loading | PASS | one map built at startup; two-map cache after switching |
-| Resource disposal | PASS | 35 switches: shared resources, textures and geometries stable after the first cycle |
-| Collision consistency after LOD | PASS | 7 maps x POTATO/HIGH: 0 colliders without a visible solid mesh, identical counts |
-| Distance LOD | PASS | instances past the distance are dropped from the instance matrices with hysteresis; essential geometry untouched |
-| POTATO landmarks | PASS | at POTATO, landmark detail stays visible and only small trim is hidden |
-| Actual map previews | PASS | all 7 `previews/*.jpg` load; procedural fallback used until loaded |
-| Preview fallback when files are missing | PASS | with `previews/` absent, all 7 images fail gracefully and the cards keep their procedural previews (expected file-not-found console entries) |
-| Crosshair options | PASS | thickness 4 px, opacity 0.4 and dot style applied |
-| Left-handed viewmodel | NOT TESTED | setting applied in code, not visually inspected |
-| Key rebinding | PASS | 18 actions listed; rebinding to a used key refused with a warning |
-| Benchmark isolation | PASS | settings and map restored after a run and after Escape; profile untouched (verified on 2.4 and again on 2.5) |
-| Benchmark diagnostics | PASS | 120 s option, max frame, >33/>50 ms counts, slowest frames, browser, cap, CSV export (JSON/CSV conversion code exercised) |
-| Standalone edition | PASS | extracted to a clean folder and played: previews, round start, no console errors |
-| Missing three.min.js | PASS | readable error screen with guidance, one failed request and one exception |
-| Light theme | PASS | menu renders with the light palette |
-| Keyboard menu navigation | PASS | arrow keys move focus when enabled (2.4 build; unchanged) |
-| Focus-loss pause / restart / battery saver / fullscreen / antialias | PASS | verified in 2.4; code paths unchanged in 2.5 |
-| Pointer lock | NOT TESTED | headless Chromium refuses it; unchanged from earlier releases |
-| Audio by ear | NOT TESTED | headless machines have no audio output; buses are code-verified only |
-| FPS limiter on hardware | NOT TESTED | benchmark runs deliberately use unlimited FPS |
-| Exit to Game Vibes | NOT TESTED | needs manual interaction with the real window |
-| Firefox | NOT TESTED | not installed; no browsers were installed |
-| NVIDIA 920M comparison | BLOCKED | would need to change the running session's GPU configuration |
-| 60 FPS target | NOT PROVEN | 60 Hz matrix averages near the vsync ceiling; 1% lows 20-37 FPS |
-| 30-minute stability run | PASS | CITY, explore, 30 min, turning with the real ArrowRight key: JS heap 9.5 MB with one step to 10.1 MB then flat; textures 19, geometries 13, shared resources 41, all constant; no console errors. This measures the JavaScript heap and renderer counts, not total process RAM. |
+| Area | Kind | Result | Evidence |
+|---|---|---|---|
+| Startup from `file://` | A | PASS | title screen, no console errors |
+| All 7 maps start | A | PASS | each map selected through the cards and played |
+| All 6 modes start | A | PASS | survival, time, explore, course, discover, collect |
+| Course countdown and medal | A/D | PASS | banner 3-2-1-GO, timer starts after it, 9/9 checkpoints, GOLD MEDAL, +50 XP |
+| Course best time in HUD | A/D | PASS | progress line with checkpoint count and timer |
+| Exploration completion | A/D | PASS | 7/7 locations, "ALL LOCATIONS FOUND", record, +40 XP |
+| Collection completion | A/D | PASS | 6/6 pickups (2.4 build, code unchanged) |
+| Platform physics | A | PASS | walked onto 0.3 m, jumped onto 0.6 m platforms |
+| Lazy loading and cache | A | PASS | one map at startup, two cached |
+| Resource stress: 70 switches | A | PASS | shared 41, textures 23, geometries 13, heap 16.3 MB, bounded |
+| Resource stress: 25 restarts | A | PASS | counts unchanged |
+| Resource stress: 5 benchmark cancellations | A | PASS | counts bounded (32/20/12 after the cache settled), no errors |
+| Collision consistency after LOD | A | PASS | 7 maps x POTATO/HIGH: 0 colliders without a visible solid mesh |
+| Distance LOD | A | PASS | far instances dropped from the matrices with hysteresis |
+| POTATO landmarks | A | PASS | landmark detail visible, small trim hidden |
+| Actual map previews | A | PASS | 7 images load; procedural fallback when they are missing (tested with a copy without `previews/`) |
+| Interface themes | A | PASS | 5 themes + classic apply the expected classes and accents (#e0af68, #7aa2f7, #d8d8d8, #9ece6a, #ffff00) |
+| Crosshair customization and reset | A | PASS | thickness 4 px, opacity 0.4, dot style; reset restores 2 px / 0.9 / 26 px |
+| Left-handed viewmodel | A | PASS | active gun X mirrored (+0.32 -> -0.32) |
+| Key rebinding + conflict refusal | A | PASS | 18 actions, duplicate key refused with a warning, restore defaults |
+| Profile export/import | A | PASS | exported JSON, imported XP 777 (memory and storage), corrupt JSON and version 99 refused with messages |
+| Adaptive quality information | A | PASS | requested/effective scale, target, preset, battery limit, recent list |
+| Gamepad, synthetic input | A | PASS | mock pad: connected status, dpad focus, A confirm, left stick movement (blocked after 0.5 m by a prop), right stick turn (0.81 rad) |
+| Gamepad, physical hardware | - | NOT TESTED | no controller available |
+| Benchmark isolation and cancellation | A | PASS | settings and map restored; profile untouched |
+| Benchmark diagnostics and CSV | A | PASS | max frame, >33/>50 ms counts, slowest frames, browser, cap, CSV conversion |
+| Standalone package | A | PASS | extracted to a clean folder, played, 7 previews, no errors |
+| Missing `three.min.js` | A | PASS | readable error screen with guidance, one exception |
+| Light desktop theme | A | PASS | renders with the light palette |
+| 60 Hz environment on AC | H | PASS | median frame time 16.7 ms; AC online, display 60.016 Hz |
+| 60 FPS target | H | NOT PROVEN | averages 56-60; 1% lows 14-41 across runs |
+| Pointer lock | - | NOT TESTED | headless browser refuses it; needs a manual gesture |
+| Audio by ear | - | NOT TESTED | no audio output available to the agent |
+| Firefox | - | NOT TESTED | not installed |
+| NVIDIA 920M | - | BLOCKED | would need to change the running session's GPU configuration |
+| Exit to Game Vibes | - | NOT TESTED | needs manual interaction with the real window |
+| 30-minute stability run | A | PASS (2.5 build) | not repeated in 2.6; 2.6 changes are input/UI only |
+
+## Environment note: the 30 Hz limitation
+
+The 2.5 comparison ran while the laptop was on battery and the browser delivered 30 Hz frames.
+Investigation (read-only): the physical display mode was 60.02 Hz, the benchmark forces an
+unlimited FPS cap, battery saver was off, and the same build reaches 60 Hz on AC. The limitation
+was therefore browser/compositor power management on battery, not the game, the display mode or
+the FPS limiter. The 2.6 comparison was repeated on AC at 60 Hz.
 
 ## Frame consistency
 
-2.4 vs 2.5, same session, 30 s runs: averages identical at the environment's 30 Hz cap
-(battery power), P99 within 1 ms, 1% lows within noise. No regression and no measurable gain
-in that capped session. See `PERFORMANCE.md`.
+See `PERFORMANCE.md`. The 60 Hz comparison of 2.4, 2.5 and 2.6 gives median averages of
+59.8 / 58.6 / 59.8 FPS and median 1% lows of 35.2 / 25.2 / 36.3 FPS. Run-to-run spread is larger
+than the differences between builds, so this does not prove 2.6 is faster; it shows no regression
+and the most consistent repeated DUST samples.
+
+## Manual checks
+
+Items that need a human are listed in `MANUAL_TEST_CHECKLIST.md`.

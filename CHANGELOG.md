@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## 2.6.0-rc.1
+
+### Added
+- Optional Gamepad API support: standard mapping, adjustable dead zone and sensitivity, connection status, menu navigation. Keyboard and mouse remain fully supported.
+- Six interface themes: classic (desktop theme), desert amber, industrial blue, monochrome, retro green and high contrast.
+- Profile export/import (versioned JSON, validated, confirmation before replacing) and a separate profile reset.
+- Adaptive quality information: requested and effective render scale, FPS target, preset, battery limit and recent adjustments.
+- Crosshair reset, objective medals (gold for a new record, silver within 10% of the best, bronze otherwise), a 3-2-1 countdown on the obstacle course and the best time in the HUD.
+- Release documentation: `RELEASE_NOTES.md`, `KNOWN_ISSUES.md`, `CREDITS.md`, `MANUAL_TEST_CHECKLIST.md`.
+
+### Changed
+- Version 2.6.0-rc.1.
+
+### Verified
+- 70 consecutive map switches, 25 restarts and 5 benchmark cancellations: shared resources, textures and geometries stay bounded and the JS heap stays flat.
+- Interface themes apply exactly; profile import succeeds, corrupted JSON and newer profile versions are refused with a message.
+- Synthetic gamepad input moves, turns, navigates menus and confirms.
+- Course countdown, medal and record.
+- 60 Hz benchmark comparison of 2.4, 2.5 and 2.6 on AC power; see `PERFORMANCE.md`.
+
+### Not tested
+- Physical gamepad, audio by ear, pointer lock, Firefox and the NVIDIA 920M.
+
 ## 2.5.0
 
 ### Added

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STRIKE 2.5</title>
+<title>STRIKE 2.6</title>
 <meta name="description" content="Classic arcade FPS across seven maps">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
@@ -134,6 +134,12 @@
   #pause-settings-panel { margin: 10px auto 0; max-width: 420px; text-align: left; }
   #reso { position: fixed; left: 22px; bottom: 84px; font-size: 12px; opacity: .7; pointer-events: none; display: none; letter-spacing: 1px; }
   #reso.show { display: block; }
+  /* Optional interface themes override only the accents, so light and dark desktops both stay readable. */
+  html.ui-desert { --accent: #e0af68 !important; --muted: #7a5c33 !important; }
+  html.ui-industrial { --accent: #7aa2f7 !important; --muted: #39465e !important; }
+  html.ui-mono { --accent: #d8d8d8 !important; --muted: #555555 !important; }
+  html.ui-retro { --accent: #9ece6a !important; --muted: #3d5c33 !important; }
+  html.ui-contrast { --accent: #ffff00 !important; --muted: #ffffff !important; }
   #bench-overlay { position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; padding: 30px 48px; }
   #bench-overlay.hidden { display: none; }
   #bench-overlay pre { margin: 0; font: 22px/1.45 ui-monospace, monospace; white-space: pre-wrap; }
@@ -176,7 +182,7 @@
 
 <div id="title" class="screen show"><div>
   <div class="menu-head">
-    <h1>STRIKE <span id="version">2.5</span></h1>
+    <h1>STRIKE <span id="version">2.6</span></h1>
     <span class="tagline dim">More Maps. Better Graphics. Smooth Performance.</span>
   </div>
   <div class="menu-body">
@@ -261,6 +267,7 @@
           <div class="row"><span>Particles <b id="v-particles"></b></span><input id="s-particles" type="range" min="0" max="100" step="5"></div>
           <div class="row"><span>Draw distance <b id="v-draw"></b></span><input id="s-draw" type="range" min="30" max="80" step="5"></div>
           <div class="row"><span>Battery saver</span><input id="s-battery" type="checkbox"></div>
+          <p class="hint dim" id="adaptive-info"></p>
         </div>
         <div class="tabpage" data-tab="controls">
           <div class="row"><span>Mouse sensitivity <b id="v-sens"></b></span><input id="s-sens" type="range" min="40" max="250" step="5"></div>
@@ -270,6 +277,11 @@
           <div class="row"><span>Keyboard bindings</span></div>
           <div id="binding-list"></div>
           <p class="hint dim">Click a binding, then press the key you want. Esc cancels.</p>
+          <div class="row"><span>Gamepad</span><span id="pad-status" class="dim">not connected</span></div>
+          <div class="row"><span>Enable gamepad</span><input id="s-gamepad" type="checkbox"></div>
+          <div class="row"><span>Stick dead zone <b id="v-deadzone"></b></span><input id="s-deadzone" type="range" min="0" max="50" step="5"></div>
+          <div class="row"><span>Stick sensitivity <b id="v-padsens"></b></span><input id="s-padsens" type="range" min="40" max="200" step="10"></div>
+          <p class="hint dim">Standard mapping: left stick moves, right stick looks, A confirms/jumps, B cancels/pauses, RT fires, Start pauses.</p>
         </div>
         <div class="tabpage" data-tab="audio">
           <div class="row"><span>Master volume <b id="v-master"></b></span><input id="s-master" type="range" min="0" max="100" step="5"></div>
@@ -287,6 +299,9 @@
           <div class="row"><span>Crosshair opacity <b id="v-chopacity"></b></span><input id="s-chopacity" type="range" min="20" max="100" step="5"></div>
           <div class="row"><span>Crosshair style</span></div>
           <div class="chips" id="chstyle-chips"></div>
+          <div class="row"><span>Interface theme</span></div>
+          <div class="chips" id="uitheme-chips"></div>
+          <button id="s-chreset" class="mini">RESET CROSSHAIR</button>
           <div class="row"><span>Radar size <b id="v-radarsize"></b></span><input id="s-radarsize" type="range" min="80" max="200" step="10"></div>
           <div class="row"><span>Radar opacity <b id="v-radaropacity"></b></span><input id="s-radaropacity" type="range" min="20" max="100" step="10"></div>
           <div class="row"><span>Radar</span><input id="s-radar" type="checkbox"></div>
@@ -321,6 +336,9 @@
         <div class="row"><span>Recent matches</span><span id="p-history"></span></div>
         <div class="row"><span>Playtime</span><span id="p-time"></span></div>
         <div class="row"><span>Achievements</span><span id="p-ach"></span></div>
+        <div class="row"><span>Profile file</span><button id="p-export" class="mini">EXPORT</button><button id="p-import" class="mini">IMPORT</button></div>
+        <textarea id="p-json" placeholder="Export writes the profile JSON here. Paste a profile and press IMPORT."></textarea>
+        <div class="row"><span>Danger zone</span><button id="p-reset" class="mini">RESET PROFILE</button></div>
         <button class="back" data-panel="main">BACK</button>
       </div>
 
@@ -365,7 +383,7 @@
     </div>
   </div>
   <div class="menu-foot">
-    <span>STRIKE <span id="foot-version">2.5.0</span></span>
+    <span>STRIKE <span id="foot-version">2.6.0-rc.1</span></span>
     <span id="foot-renderer">-</span>
     <span id="foot-preset">LOW</span>
     <span>OFFLINE</span>
@@ -610,6 +628,43 @@ addEventListener('keydown', event => {
 });
 addEventListener('keyup', event => _held.delete(event.code));
 addEventListener('blur', () => _held.clear());
+
+// ---- optional gamepad: standard mapping, polled once per frame ----
+// Menu and game actions reuse the keyboard codes, so nothing else needs to know about it.
+const padState = { forward: 0, strafe: 0, lookX: 0, lookY: 0, connected: false, id: '' };
+const _padButtons = new Set();
+const PAD_BUTTONS = { 0: 'Enter', 1: 'Escape', 2: 'KeyR', 3: 'KeyC', 4: 'Digit1', 5: 'Digit2', 6: 'Digit3', 7: 'Enter', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+function pollGamepad() {
+  if (!settings.gamepadEnabled || !navigator.getGamepads) return;
+  const pad = [...navigator.getGamepads()].find(candidate => candidate && candidate.connected);
+  padState.connected = !!pad;
+  if (!pad) { padState.forward = padState.strafe = padState.lookX = padState.lookY = 0; return; }
+  padState.id = pad.id;
+  const dead = settings.gamepadDeadzone;
+  const axis = value => Math.abs(value) < dead ? 0 : (value - Math.sign(value) * dead) / (1 - dead);
+  padState.forward = -axis(pad.axes[1] ?? 0);
+  padState.strafe = axis(pad.axes[0] ?? 0);
+  padState.lookX = axis(pad.axes[2] ?? 0);
+  padState.lookY = axis(pad.axes[3] ?? 0);
+  lookX += padState.lookX * 16 * settings.gamepadSensitivity;
+  lookY += padState.lookY * 16 * settings.gamepadSensitivity;
+  for (const [index, code] of Object.entries(PAD_BUTTONS)) {
+    const pressed = pad.buttons[Number(index)]?.pressed === true;
+    if (pressed && !_padButtons.has(index)) { _pressed.add(code); _stepPressed.add(code); _held.add(code); }
+    if (!pressed && _padButtons.has(index)) _held.delete(code);
+    if (pressed) _padButtons.add(index); else _padButtons.delete(index);
+  }
+}
+addEventListener('gamepadconnected', event => {
+  padState.connected = true;
+  padState.id = event.gamepad?.id ?? 'gamepad';
+  if (typeof syncSettingsUI === 'function') syncSettingsUI();
+});
+addEventListener('gamepaddisconnected', () => {
+  padState.connected = false;
+  _padButtons.clear();
+  if (typeof syncSettingsUI === 'function') syncSettingsUI();
+});
 
 // The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
 // like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
@@ -944,6 +999,7 @@ const DEFAULT_SETTINGS = {
   hudScale: 1,
   uiScale: 1,
   highContrast: false,
+  uiTheme: 'classic',
   keyboardNav: false,
   masterVolume: 0.9,
   effectsVolume: 0.9,
@@ -951,6 +1007,9 @@ const DEFAULT_SETTINGS = {
   interfaceVolume: 0.7,
   musicVolume: 0.25,
   bindings: {},
+  gamepadEnabled: true,
+  gamepadDeadzone: 0.2,
+  gamepadSensitivity: 1,
   mode: 'survival',
   difficulty: 'normal',
   map: 'DUST',
@@ -959,9 +1018,9 @@ const SETTINGS_RANGES = {
   renderScale: [0.5, 1], drawDistance: [30, 80], particles: [0, 1], fov: [60, 90],
   sensitivity: [0.4, 2.5], crosshairSize: [10, 48], crosshairThickness: [1, 4], crosshairOpacity: [0.2, 1], hudScale: [0.75, 1.5], uiScale: [0.8, 1.4],
   effectsVolume: [0, 1], ambienceVolume: [0, 1], masterVolume: [0, 1], interfaceVolume: [0, 1], musicVolume: [0, 1],
-  radarSize: [80, 200], radarOpacity: [0.2, 1], fpsLimit: [0, 240],
+  radarSize: [80, 200], radarOpacity: [0.2, 1], fpsLimit: [0, 240], gamepadDeadzone: [0, 0.5], gamepadSensitivity: [0.4, 2],
 };
-const VIEWMODEL_COLORS = ['accent', 'red', 'green', 'yellow', 'magenta', 'cyan', 'orange'];
+const VIEWMODEL_COLORS = ['accent', 'red', 'green', 'yellow', 'magenta', 'cyan', 'orange', 'white'];
 
 // Stored settings are untrusted: unknown, missing or out-of-range values fall back to the defaults.
 function loadSettings() {
@@ -984,6 +1043,7 @@ function loadSettings() {
       if (key === 'map' && !MAPS.some(map => map.name === value)) continue;
       if (key === 'crosshairColor' && !/^#[0-9a-f]{6}$/i.test(value)) continue;
       if (key === 'crosshairStyle' && !['cross', 'dot'].includes(value)) continue;
+      if (key === 'uiTheme' && !['classic', 'desert', 'industrial', 'mono', 'retro', 'contrast'].includes(value)) continue;
       if (key === 'viewmodelColor' && !VIEWMODEL_COLORS.includes(value)) continue;
       merged[key] = value;
     } else if (key === 'bindings' && value && typeof value === 'object' && !Array.isArray(value)) {
@@ -995,6 +1055,9 @@ function loadSettings() {
   return merged;
 }
 let settings = loadSettings();
+// #preset=potato (developer aid) starts with a preset without saving it.
+const _launchPreset = launchParam('preset');
+if (_launchPreset && PRESETS[_launchPreset]) { settings.preset = _launchPreset; Object.assign(settings, PRESETS[_launchPreset]); }
 const saveSettings = () => saved.set('settings', settings);
 
 // Every in-game sound goes through these, so the volume settings work without touching the frame.
@@ -1013,14 +1076,13 @@ const ACHIEVEMENTS = [
   { id: 'course-clear', name: 'RUNNER', hint: 'Finish an obstacle course', test: p => Object.keys(p.records ?? {}).some(key => key.endsWith(':course')) },
 ];
 const PROFILE_VERSION = 3;
-function loadProfile() {
+function sanitizeProfile(raw) {
   const base = {
     version: PROFILE_VERSION, name: 'PLAYER', xp: 0, kills: 0, matches: 0, seconds: 0,
     sniperKills: 0, bestWave: 0, achievements: {}, maps: {}, mapStats: {}, records: {},
     cosmetics: {}, history: [],
   };
-  const raw = saved.get('profile', null);
-  if (!raw || typeof raw !== 'object') return base;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
   const num = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback);
   const object = value => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
   return {
@@ -1037,6 +1099,7 @@ function loadProfile() {
     history: Array.isArray(raw.history) ? raw.history.slice(0, 10) : [],
   };
 }
+function loadProfile() { return sanitizeProfile(saved.get('profile', null)); }
 const profile = loadProfile();
 const levelOf = xp => 1 + Math.floor(Math.sqrt(xp / 120));
 const xpForLevel = level => Math.pow(level - 1, 2) * 120;
@@ -1111,6 +1174,7 @@ function applyGraphics() {
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.documentElement.style.setProperty('--ui-scale', settings.uiScale);
   document.documentElement.classList.toggle('contrast', settings.highContrast);
+  for (const theme of ['desert', 'industrial', 'mono', 'retro', 'contrast']) document.documentElement.classList.toggle('ui-' + theme, settings.uiTheme === theme);
   $('fps').classList.toggle('show', settings.showFps);
   const reso = $('reso');
   if (reso) {
@@ -1133,7 +1197,7 @@ function applyAllSettings() {
 let viewAccent = null, radarTimer = 0;
 function applyViewmodelColor() {
   if (!viewAccent) return;
-  const color = PALETTE[settings.viewmodelColor] ?? PALETTE.accent;
+  const color = settings.viewmodelColor === 'white' ? '#e6e6e6' : PALETTE[settings.viewmodelColor] ?? PALETTE.accent;
   viewAccent.color.set(color);
   viewAccent.emissive.set(color);
 }
@@ -1197,6 +1261,13 @@ function applyPreset(name) {
 
 // ---- automatic quality: adaptive scale from measured frame time, never saved as a preference ----
 let frameAvgMs = 16.7, autoCooldown = 0, autoScale = 1;
+const _autoLog = [];                    // the last few automatic adjustments, newest first
+function adaptiveText() {
+  const cap = settings.batterySaver ? Math.min(settings.fpsLimit || 60, 30) : (settings.fpsLimit || 60);
+  const effective = Math.min(settings.renderScale * autoScale, settings.batterySaver ? 0.6 : 1);
+  const recent = _autoLog.length ? _autoLog.map(entry => `${Math.round(entry.from * 100)}→${Math.round(entry.to * 100)}%`).join(' ') : 'none';
+  return `Requested ${Math.round(settings.renderScale * 100)}% · effective ${Math.round(effective * 100)}% · target ${cap} FPS · preset ${settings.preset.toUpperCase()} · battery limit ${settings.batterySaver ? '60%' : 'off'} · recent ${recent}`;
+}
 function autoQuality(dt) {
   frameAvgMs = frameAvgMs * 0.95 + Math.min(dt * 1000, 120) * 0.05;
   if (!settings.autoQuality || state !== 'playing' || (benchmark && benchmark.type !== 'adaptive')) return;
@@ -1206,11 +1277,17 @@ function autoQuality(dt) {
   const cap = settings.batterySaver ? Math.min(settings.fpsLimit || 60, 30) : (settings.fpsLimit || 60);
   const target = cap > 0 ? 1000 / cap : 1000 / 60;
   if (frameAvgMs > target * 1.35 && autoScale > 0.6) {
+    const before = autoScale;
     autoScale = Math.max(0.6, autoScale - 0.05);
+    _autoLog.unshift({ from: before, to: autoScale });
+    if (_autoLog.length > 5) _autoLog.pop();
     applyGraphics();
     autoCooldown = 4;
   } else if (frameAvgMs < target * 1.05 && autoScale < 1) {
+    const before = autoScale;
     autoScale = Math.min(1, autoScale + 0.05);
+    _autoLog.unshift({ from: before, to: autoScale });
+    if (_autoLog.length > 5) _autoLog.pop();
     applyGraphics();
     autoCooldown = 8;
   }
@@ -1314,7 +1391,7 @@ function benchStop(reason = 'done') {
   if (measured.length < 10) { $('bench-status').textContent = `too short (${reason}), nothing measured`; return; }
   const stats = benchStats(measured);
   const result = {
-    version: '2.5.0',
+    version: '2.6.0-rc.1',
     benchmarkType: run.type,
     renderer: glRendererName,
     browser: navigator.userAgent,
@@ -1477,6 +1554,7 @@ function startObjective() {
   objective = {
     mode, points, markers, index: 0, found: new Set(),
     timer: mode === 'collect' ? COLLECT_LIMIT : 0, done: false,
+    countdown: mode === 'course' ? 3 : 0,
   };
   refreshMarkers();
 }
@@ -1511,6 +1589,7 @@ function finishObjective(success) {
   }
   profile.records[key] = record;
   const xp = success ? (mode === 'course' ? 50 : mode === 'discover' ? 40 : 30) : 5;
+  const medal = isRecord ? 'GOLD' : ((mode === 'collect' ? collected >= record.bestCount : (record.bestTime !== null && time <= record.bestTime * 1.1)) ? 'SILVER' : 'BRONZE');
   profile.xp += xp;
   checkAchievements();
   saved.set('profile', profile);
@@ -1518,11 +1597,17 @@ function finishObjective(success) {
   const title = success
     ? (mode === 'course' ? 'COURSE COMPLETE' : mode === 'discover' ? 'ALL LOCATIONS FOUND' : 'ALL PICKUPS COLLECTED')
     : 'TIME UP';
-  endRound(success, { title, detail: `${mapName} · ${formatClock(time)} · ${collected}/${total}${isRecord ? ' · NEW RECORD' : ''} · +${xp} XP` });
+  endRound(success, { title, detail: `${mapName} · ${formatClock(time)} · ${collected}/${total}${isRecord ? ' · NEW RECORD' : ''} · ${medal} MEDAL · +${xp} XP` });
 }
 function updateObjective(dt) {
   if (!objective || objective.done) return;
   if (objective.mode === 'course') {
+    if (objective.countdown > 0) {
+      objective.countdown -= dt;
+      $('banner').textContent = objective.countdown > 0 ? String(Math.ceil(objective.countdown)) : 'GO';
+      banner = 0.5;
+      if (objective.countdown > 0) return;
+    }
     objective.timer += dt;
     const point = objective.points[objective.index];
     if (!point) return;
@@ -1552,8 +1637,10 @@ function updateObjective(dt) {
 }
 function objectiveText() {
   if (!objective) return '';
-  if (objective.mode === 'course') return `CHECKPOINT ${Math.min(objective.index + 1, objective.points.length)}/${objective.points.length} · ${formatClock(objective.timer)}`;
-  return `${objective.mode === 'collect' ? 'PICKUPS' : 'FOUND'} ${objective.found.size}/${objective.points.length} · ${formatClock(Math.max(0, objective.timer))}`;
+  const record = profile.records?.[`${MAPS[mapIndex].name}:${objective.mode}`];
+  const best = record ? (objective.mode === 'collect' ? ` · BEST ${record.bestCount}` : record.bestTime !== null ? ` · BEST ${formatClock(record.bestTime)}` : '') : '';
+  if (objective.mode === 'course') return `CHECKPOINT ${Math.min(objective.index + 1, objective.points.length)}/${objective.points.length} · ${formatClock(objective.timer)}${best}`;
+  return `${objective.mode === 'collect' ? 'PICKUPS' : 'FOUND'} ${objective.found.size}/${objective.points.length} · ${formatClock(Math.max(0, objective.timer))}${best}`;
 }
 
 // ---- menu ----
@@ -1787,8 +1874,8 @@ function syncMenuFooter() {
   if (presetLabel) presetLabel.textContent = settings.preset.toUpperCase() + ' · ' + Math.round(settings.renderScale * 100) + '%';
 }
 // Keyboard navigation: arrows move focus through the visible menu, Enter activates.
-function menuNav(code) {
-  if (!settings.keyboardNav || state !== 'title') return false;
+function menuNav(code, force = false) {
+  if ((!settings.keyboardNav && !force) || state !== 'title') return false;
   if (code !== 'ArrowUp' && code !== 'ArrowDown') return false;
   const scope = document.querySelector('#title .panel:not(.hidden)') ?? $('menu-nav');
   const items = [...scope.querySelectorAll('button, .chip, .map-card, .mode-card')].filter(element => element.offsetParent !== null);
@@ -1826,7 +1913,16 @@ function syncSettingsUI() {
   fillChips($('chstyle-chips'), [['cross', 'CROSS'], ['dot', 'DOT']], settings.crosshairStyle, style => {
     settings.crosshairStyle = style; applyCrosshair(); saveSettings(); syncSettingsUI();
   });
+  fillChips($('uitheme-chips'), [['classic', 'CLASSIC'], ['desert', 'DESERT'], ['industrial', 'INDUSTRIAL'], ['mono', 'MONO'], ['retro', 'RETRO'], ['contrast', 'CONTRAST']], settings.uiTheme, theme => {
+    settings.uiTheme = theme; applyGraphics(); saveSettings(); syncSettingsUI();
+  });
   $('s-lefty').checked = settings.leftHanded;
+  $('s-gamepad').checked = settings.gamepadEnabled;
+  $('s-deadzone').value = Math.round(settings.gamepadDeadzone * 100);
+  $('v-deadzone').textContent = Math.round(settings.gamepadDeadzone * 100) + '%';
+  $('s-padsens').value = Math.round(settings.gamepadSensitivity * 100);
+  $('v-padsens').textContent = settings.gamepadSensitivity.toFixed(1) + 'x';
+  $('pad-status').textContent = padState.connected ? `connected: ${padState.id.slice(0, 42)}` : 'not connected';
   $('s-hud').value = Math.round(settings.hudScale * 100);
   $('v-hud').textContent = Math.round(settings.hudScale * 100) + '%';
   $('s-uiscale').value = Math.round(settings.uiScale * 100);
@@ -1863,6 +1959,7 @@ function syncSettingsUI() {
     settings.fpsLimit = value; saveSettings(); syncSettingsUI();
   });
   $('renderer-info').textContent = glRendererName;
+  $('adaptive-info').textContent = adaptiveText();
   $('recommended').textContent = `Recommended on this GPU: LOW at 75% (measured near 60 FPS at 1366x768), POTATO if it dips. Current: ${settings.preset.toUpperCase()} at ${Math.round(settings.renderScale * 100)}%${autoScale < 1 ? ` (automatic ${Math.round(autoScale * 100)}%)` : ''}.`;
   $('mode-desc').textContent = MODES[settings.mode];
 }
@@ -1916,7 +2013,20 @@ function wireMenu() {
   $('s-chsize').addEventListener('input', event => { settings.crosshairSize = Number(event.target.value); applyCrosshair(); $('v-chsize').textContent = settings.crosshairSize; saveSettings(); });
   $('s-chthick').addEventListener('input', event => { settings.crosshairThickness = Number(event.target.value); applyCrosshair(); $('v-chthick').textContent = settings.crosshairThickness + 'px'; saveSettings(); });
   $('s-chopacity').addEventListener('input', event => { settings.crosshairOpacity = event.target.value / 100; applyCrosshair(); $('v-chopacity').textContent = event.target.value + '%'; saveSettings(); });
+  $('s-chreset').addEventListener('click', () => {
+    settings.crosshairColor = PALETTE.accent;
+    settings.crosshairSize = 26;
+    settings.crosshairThickness = 2;
+    settings.crosshairOpacity = 0.9;
+    settings.crosshairStyle = 'cross';
+    applyCrosshair();
+    saveSettings();
+    syncSettingsUI();
+  });
   $('s-lefty').addEventListener('change', event => { settings.leftHanded = event.target.checked; saveSettings(); });
+  onCheck('s-gamepad', 'gamepadEnabled', () => {});
+  onRange('s-deadzone', 'gamepadDeadzone', () => { $('v-deadzone').textContent = Math.round(settings.gamepadDeadzone * 100) + '%'; }, () => {});
+  onRange('s-padsens', 'gamepadSensitivity', () => { $('v-padsens').textContent = settings.gamepadSensitivity.toFixed(1) + 'x'; }, () => {});
   onRange('s-radarsize', 'radarSize', () => { $('v-radarsize').textContent = settings.radarSize + 'px'; }, applyAllSettings, 1);
   onRange('s-radaropacity', 'radarOpacity', () => { $('v-radaropacity').textContent = Math.round(settings.radarOpacity * 100) + '%'; });
   $('s-radar').addEventListener('change', event => { settings.radar = event.target.checked; applyAllSettings(); saveSettings(); });
@@ -1965,6 +2075,30 @@ function wireMenu() {
     profile.name = (event.target.value.trim().slice(0, 14) || 'PLAYER').toUpperCase();
     saved.set('profile', profile);
     event.target.value = profile.name;
+  });
+  $('p-export').addEventListener('click', () => {
+    $('p-json').value = JSON.stringify({ schema: 'strike-profile', version: PROFILE_VERSION, profile }, null, 1);
+  });
+  $('p-import').addEventListener('click', () => {
+    try {
+      const data = JSON.parse($('p-json').value);
+      const incoming = data?.profile ?? data;
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('not a profile object');
+      if (typeof incoming.version === 'number' && incoming.version > PROFILE_VERSION) throw new Error(`profile version ${incoming.version} is newer than this game (${PROFILE_VERSION})`);
+      if (!confirm('Replace the current profile with the imported one? Scores, achievements and history will be overwritten.')) return;
+      Object.assign(profile, sanitizeProfile(incoming));
+      saved.set('profile', profile);
+      renderProfile();
+      $('p-json').value = 'imported';
+    } catch (error) {
+      $('p-json').value = 'invalid profile: ' + error.message;
+    }
+  });
+  $('p-reset').addEventListener('click', () => {
+    if (!confirm('Delete this profile (level, XP, records, achievements, history)? This cannot be undone.')) return;
+    Object.assign(profile, sanitizeProfile(null));
+    saved.remove('profile');
+    renderProfile();
   });
 
   // Pause menu.
@@ -3373,8 +3507,8 @@ function update(dt) {
   player.yaw -= ((isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0)) * 2.6 * dt;
 
   // Move.
-  const forward = (isHeld('up') ? 1 : 0) - (isHeld('down') ? 1 : 0);
-  const strafe = (isHeld('strafeRight') ? 1 : 0) - (isHeld('strafeLeft') ? 1 : 0);
+  const forward = clamp((isHeld('up') ? 1 : 0) - (isHeld('down') ? 1 : 0) + padState.forward, -1, 1);
+  const strafe = clamp((isHeld('strafeRight') ? 1 : 0) - (isHeld('strafeLeft') ? 1 : 0) + padState.strafe, -1, 1);
   const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
   let mx = -sin * forward + cos * strafe;
   let mz = -cos * forward - sin * strafe;
@@ -3688,7 +3822,7 @@ function draw(dt) {
 // Arrow keys on the title screen choose the map.
 function screenInput(code) {
   if (state !== 'title') return false;
-  if (menuNav(code)) return true;
+  if (menuNav(code, padState.connected)) return true;
   if (code === 'ArrowLeft') { requestMap((mapIndex + MAPS.length - 1) % MAPS.length); return true; }
   if (code === 'ArrowRight') { requestMap((mapIndex + 1) % MAPS.length); return true; }
   return false;
@@ -3706,8 +3840,9 @@ window.__strike = {
   get settings() { return settings; },
   get profile() { return profile; },
   get objective() { return objective; },
+  pad: () => ({ connected: padState.connected, id: padState.id, forward: padState.forward, strafe: padState.strafe }),
   stats: () => ({
-    version: '2.5.0', state, wave, score, kills, map: MAPS[mapIndex].name,
+    version: '2.6.0-rc.1', state, wave, score, kills, map: MAPS[mapIndex].name,
     weapon: WEAPONS[weapon].name, fps: fpsValue,
     drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
     textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries,
@@ -3788,6 +3923,7 @@ let _accumulator = 0, _sinceRender = 0, _renderDt = 0, _scoreShown = -1, _menuDi
 
 function frame() {
   if (startupMs === null) startupMs = performance.now() - _bootStart;
+  pollGamepad();
   // Two clocks: simulation gets every elapsed second exactly once; the limiter only schedules renders.
   const dt = Math.min(_clock.getDelta(), 0.1);     // a hidden window must not leap ahead
   const limit = state === 'playing' ? (settings.batterySaver ? Math.min(settings.fpsLimit || 60, 30) : settings.fpsLimit) : 30;

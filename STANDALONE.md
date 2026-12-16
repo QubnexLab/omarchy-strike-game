@@ -22,4 +22,4 @@ The game keeps its settings and profile in the browser's local storage for this 
 - If a browser refuses to run local scripts, open it with a local file permission flag
   (Chromium: `--allow-file-access-from-files`). This is normally not needed.
 
-STRIKE 2.5.0 - Classic Visuals. Consistent Performance. Complete Experience.
+STRIKE 2.6.0-rc.1 - Final Polish. Reliable Performance. Ready for Release.
