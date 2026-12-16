@@ -12,11 +12,10 @@
 - Added a second decoration pass for all three maps: desert gate, windows, second market stall, wooden door and sign; office chairs, cabinets, plants, posters, wall clock and partitions; industrial pipes, supports, container, machinery panels, cable conduits and crates.
 
 ### Verified
-- Syntax check, full load with no console errors, DUST screenshot inspected on the GPU-backed renderer.
+- Syntax check, full load with no console errors, DUST and NUKE screenshots inspected on the GPU-backed renderer, OFFICE inspected from four viewpoints in the headless browser (44 draw calls, 582 triangles at LOW, no console errors).
 - Synthetic benchmark timings: steady 60 Hz -> 59.9 FPS; 90 fast + 10 slow frames -> 52.6 avg / 10 FPS 1% low; hitching sample consistent.
 
 ### Not implemented (execution budget)
-- OFFICE and NUKE decoration was added but not screenshot-verified in this session.
 - Lazy map loading, new maps (WAREHOUSE, CITY, TRAINING, NIGHT), menu redesign, additional modes, audio volume categories, real-hardware re-benchmark at 1366x768.
 
 
