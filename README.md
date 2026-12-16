@@ -1,8 +1,14 @@
-# STRIKE 2.2
+# STRIKE 2.3
 
 Classic FPS. Modern Polish. Built for Low-End PCs.
 
 A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy), designed for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
+
+## What is new in 2.3
+
+- Natural environment palette separated from the desktop theme, with per-map skies.
+- More architecture and props on DUST, OFFICE and NUKE (second decoration pass).
+- Corrected benchmark statistics (single measured window, monotonic timestamps, consistent 1% low).
 
 ## What is new in 2.2
 

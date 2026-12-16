@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 2.3.0
+
+### Fixed
+- Benchmark statistics now come from one retained window of monotonic `performance.now()` timestamps: average FPS is frames / measured seconds (the 13.2 FPS reading for 100 frames in 10 s was wrong because warmed-up frames were dropped without recomputing the window), and 1% low uses the slowest 1% of frames. `benchStats` is exposed for synthetic tests.
+
+### Changed
+- The 3D world now uses a natural WORLD palette (sandstone, plaster, wood, metal, rust, hazard yellow, sky) independent of the Omarchy desktop theme; the UI and HUD keep the theme palette.
+- Each map has its own sky and fog colour (daylight desert, indoor office, industrial grey), so the arena no longer sits on a themed background.
+- Floor, crate, wall, barrel and decoration materials are now natural colours.
+- Added a second decoration pass for all three maps: desert gate, windows, second market stall, wooden door and sign; office chairs, cabinets, plants, posters, wall clock and partitions; industrial pipes, supports, container, machinery panels, cable conduits and crates.
+
+### Verified
+- Syntax check, full load with no console errors, DUST screenshot inspected on the GPU-backed renderer.
+- Synthetic benchmark timings: steady 60 Hz -> 59.9 FPS; 90 fast + 10 slow frames -> 52.6 avg / 10 FPS 1% low; hitching sample consistent.
+
+### Not implemented (execution budget)
+- OFFICE and NUKE decoration was added but not screenshot-verified in this session.
+- Lazy map loading, new maps (WAREHOUSE, CITY, TRAINING, NIGHT), menu redesign, additional modes, audio volume categories, real-hardware re-benchmark at 1366x768.
+
+
 ## 2.2.0
 
 ### Fixed

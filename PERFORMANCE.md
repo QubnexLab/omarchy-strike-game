@@ -62,3 +62,13 @@ for real hardware results (the panel records the renderer, viewport, drawing buf
 
 Simulation timing check (headless): the HUD clock went from 1:59 to 1:49 over 10.1 s of real time,
 i.e. simulation time tracks real time.
+
+## STRIKE 2.3 benchmark correction
+
+The 2.2 smoke run reported 13.2 FPS for 100 frames in 10 s. That was a statistics bug: the first 20% of
+frames were dropped as warm-up but the FPS was still computed from the remaining frame-time average
+of a longer window, and frame deltas were clamped simulation deltas. 2.3 records monotonic
+`performance.now()` timestamps and computes everything from the retained window
+(frames / measured seconds). Synthetic checks: steady 60 Hz -> 59.9 FPS; 90 x 10 ms + 10 x 100 ms ->
+52.6 FPS average and 10 FPS 1% low. Real-hardware numbers are unchanged from 2.1 (LOW, HD 6000: 38 FPS)
+and were not re-measured in 2.3.
