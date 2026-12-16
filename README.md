@@ -136,6 +136,10 @@ audio are restored afterwards, nothing is saved, and the player profile is not t
 Results (average FPS, median/P95/P99 frame time, 1% low, draw calls, triangles) can be copied as
 JSON.
 
+For automated measurement, append `#bench=10&type=fixed&map=DUST&preset=low&scale=75` to the page
+URL: the game runs that benchmark on load and shows the result on screen (used to produce the
+hardware matrix in `PERFORMANCE.md`).
+
 ## Performance
 
 See `PERFORMANCE.md` for the measured matrix on the Intel HD Graphics 6000 at 1366×768.
@@ -163,7 +167,7 @@ is not packed into the archive to keep it small.
 - `index.html` - the whole game
 - `icon.svg` - the Game Vibes icon
 - `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md` - docs
-- `screenshots/` - menu, panels and every map
+- `screenshots/` - current menu, panels and every map; `screenshots/before/` keeps the 2.3 versions for comparison
 
 ## Credits
 

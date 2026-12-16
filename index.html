@@ -127,6 +127,7 @@
   .mode-card b { letter-spacing: 2px; }
   #over-summary { margin: 10px auto; border-spacing: 14px 3px; font-size: 13.5px; text-align: left; }
   #over-summary td:last-child { color: var(--accent); }
+  #over > div, #paused > div, #help > div { max-height: 92vh; overflow-y: auto; }
   #pause-settings-panel { margin: 10px auto 0; max-width: 420px; text-align: left; }
   #reso { position: fixed; left: 22px; bottom: 84px; font-size: 12px; opacity: .7; pointer-events: none; display: none; letter-spacing: 1px; }
   #reso.show { display: block; }
@@ -854,8 +855,6 @@ const MAPS = [
     light: { hemi: 0.6, sun: 0.28 },
   },
 ];
-const MAP_DESCRIPTIONS = Object.fromEntries(MAPS.map(map => [map.name, map.desc]));
-const mapByName = name => MAPS.find(map => map.name === name) ?? MAPS[0];
 let mapIndex = 0;
 
 // ---- bot types ----
@@ -1266,6 +1265,7 @@ function benchStop(reason = 'done') {
   autoScale = run.saved.autoScale;
   selectMap(run.saved.mapIndex);
   applyAllSettings();
+  syncSettingsUI();
   show('title');
   if (measured.length < 10) { $('bench-status').textContent = `too short (${reason}), nothing measured`; return; }
   const stats = benchStats(measured);
