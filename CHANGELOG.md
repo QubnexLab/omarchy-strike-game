@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## 2.5.0
+
+### Added
+- Distance-based LOD for nonessential decoration: far instances are dropped at 2 Hz with 6 m hysteresis. Essential geometry is never affected.
+- Actual STRIKE map previews in `previews/` (480x270 JPEG), loaded lazily with the procedural preview as a fallback.
+- Crosshair thickness, opacity and dot style; left-handed viewmodel.
+- Full keyboard remapping for movement, actions, weapon slots, pause, help, mute and exit, with conflict detection, warnings and RESTORE DEFAULTS.
+- Benchmark diagnostics: 120 s runs, maximum frame time, frames over 33 ms and 50 ms, the five slowest frames with timestamps, browser string, FPS cap and CSV export.
+- Standalone offline edition (`strike-standalone.zip`) with three.js included, `STANDALONE.md` and `LICENSE-THREEJS.txt`.
+- Static POTATO menu background: the 3D menu scene is not re-rendered while it idles.
+
+### Changed
+- POTATO keeps landmark decoration (signs, lights, plants, large furniture) instead of hiding all detail.
+- Map textures are uploaded and shader programs compiled while a map loads, not during play.
+- Hot paths (line of sight, bot fire, player shots, sphere tests, radar colours) no longer allocate per call.
+- Noise buffers are cached instead of rebuilt for every sound.
+
+### Verified
+- 2.4 vs 2.5 frame consistency (same machine and session, 30 s runs): identical averages at the environment's 30 Hz cap, P99 within 1 ms, 1% lows within noise. No regression; no measurable gain in this capped session.
+- Collision audit unchanged after LOD: 7 maps x POTATO/HIGH, 0 invisible colliders.
+- All 7 maps and all 6 modes start; the Exploration Challenge completed 7/7 with a record and XP.
+- All 7 map previews load; a conflicting rebind is refused with a warning.
+- Missing preview images fall back to the procedural previews without breaking the menu.
+- A 30-minute CITY exploration run kept the JS heap (9.5 -> 10.1 MB, then flat), textures (19), geometries (13) and shared resources (41) constant.
+- The standalone package was extracted and played with no console errors.
+- A missing `three.min.js` shows a readable error screen with guidance and a single exception.
+
+### Not implemented
+- Gamepad support: no controller was available to test it.
+
 ## 2.4.0
 
 ### Added

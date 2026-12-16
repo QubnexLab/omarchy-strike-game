@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>STRIKE 2.4</title>
+<title>STRIKE 2.5</title>
 <meta name="description" content="Classic arcade FPS across seven maps">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
@@ -20,8 +20,11 @@
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
   #wave { letter-spacing: 3px; }
 
-  #cross { --ch: var(--accent); --cs: 26px; --ct: 2px; position: fixed; left: 50%; top: 50%; width: var(--cs); height: var(--cs); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .15s; }
-  #cross.show { opacity: 1; }
+  #cross { --ch: var(--accent); --cs: 26px; --ct: 2px; --co: 1; position: fixed; left: 50%; top: 50%; width: var(--cs); height: var(--cs); transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .15s; }
+  #cross.show { opacity: var(--co, 1); }
+  #cross.dot i { display: none; }
+  #cross.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: calc(var(--ct) * 3); height: calc(var(--ct) * 3); border-radius: 50%; background: var(--ch); transform: translate(-50%, -50%); }
+  #cross.hit.dot::after { background: var(--red); }
   #cross i { position: absolute; background: var(--ch); transition: all .05s; }
   #cross i:nth-child(1) { left: calc(50% - var(--ct) / 2); top: 0; width: var(--ct); height: calc(var(--cs) * 0.35); }
   #cross i:nth-child(2) { left: calc(50% - var(--ct) / 2); bottom: 0; width: var(--ct); height: calc(var(--cs) * 0.35); }
@@ -91,7 +94,7 @@
   #scope::before, #scope::after { content: ''; position: absolute; background: var(--foreground); opacity: .8; }
   #scope::before { left: 50%; top: 0; bottom: 0; width: 1px; }
   #scope::after { top: 50%; left: 0; right: 0; height: 1px; }
-  /* ---- STRIKE 2.4: menu shell, tabs, pause, summary ---- */
+  /* ---- STRIKE 2.5: menu shell, tabs, pause, summary ---- */
   #loading { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: color-mix(in srgb, var(--background) 82%, transparent); color: var(--accent); font-size: 22px; letter-spacing: 6px; }
   #loading.show { display: grid; }
   #objective { position: fixed; left: 0; right: 0; top: 50px; text-align: center; font-size: 15px; letter-spacing: 2px; color: var(--accent); pointer-events: none; text-shadow: 0 1px 4px #000; }
@@ -173,7 +176,7 @@
 
 <div id="title" class="screen show"><div>
   <div class="menu-head">
-    <h1>STRIKE <span id="version">2.4</span></h1>
+    <h1>STRIKE <span id="version">2.5</span></h1>
     <span class="tagline dim">More Maps. Better Graphics. Smooth Performance.</span>
   </div>
   <div class="menu-body">
@@ -234,6 +237,7 @@
         <div class="row">
           <button id="bench-start">START BENCHMARK</button>
           <button id="bench-stop" class="mini">STOP</button>
+          <button id="bench-csv" class="mini">COPY CSV</button>
         </div>
         <pre id="bench-results" class="dim"></pre>
         <textarea id="bench-json" placeholder="JSON results appear here after a run."></textarea>
@@ -279,6 +283,10 @@
           <div class="row"><span>HUD scale <b id="v-hud"></b></span><input id="s-hud" type="range" min="75" max="150" step="5"></div>
           <div class="row"><span>Crosshair colour</span><input id="s-chcolor" type="color"></div>
           <div class="row"><span>Crosshair size <b id="v-chsize"></b></span><input id="s-chsize" type="range" min="10" max="48" step="1"></div>
+          <div class="row"><span>Crosshair thickness <b id="v-chthick"></b></span><input id="s-chthick" type="range" min="1" max="4" step="1"></div>
+          <div class="row"><span>Crosshair opacity <b id="v-chopacity"></b></span><input id="s-chopacity" type="range" min="20" max="100" step="5"></div>
+          <div class="row"><span>Crosshair style</span></div>
+          <div class="chips" id="chstyle-chips"></div>
           <div class="row"><span>Radar size <b id="v-radarsize"></b></span><input id="s-radarsize" type="range" min="80" max="200" step="10"></div>
           <div class="row"><span>Radar opacity <b id="v-radaropacity"></b></span><input id="s-radaropacity" type="range" min="20" max="100" step="10"></div>
           <div class="row"><span>Radar</span><input id="s-radar" type="checkbox"></div>
@@ -326,6 +334,7 @@
         <h2>CUSTOMIZATION</h2>
         <div class="row"><span>Viewmodel colour</span></div>
         <div class="chips" id="vm-chips"></div>
+        <div class="row"><span>Left-handed viewmodel</span><input id="s-lefty" type="checkbox"></div>
         <div class="row"><span>Crosshair colours unlocked by level</span></div>
         <div class="chips" id="cosmetic-chips"></div>
         <p class="hint dim" id="cosmetic-desc"></p>
@@ -356,11 +365,12 @@
     </div>
   </div>
   <div class="menu-foot">
-    <span>STRIKE <span id="foot-version">2.4.0</span></span>
+    <span>STRIKE <span id="foot-version">2.5.0</span></span>
     <span id="foot-renderer">-</span>
     <span id="foot-preset">LOW</span>
     <span>OFFLINE</span>
   </div>
+  <p id="exit-note" class="hint dim hidden">Standalone edition: there is no Game Vibes to return to, close this browser tab to exit.</p>
 </div></div>
 
 <div id="paused" class="screen"><div>
@@ -571,7 +581,7 @@ const ACTIONS = {
 };
 const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
 let _inStep = false;
-const VALID_BINDING = /^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Enter|ShiftLeft|ControlLeft|AltLeft|Escape|Tab|Backspace)$/;
+const VALID_BINDING = /^(Key[A-Z]|Digit[0-9]|Arrow(Left|Right|Up|Down)|Space|Enter|ShiftLeft|ControlLeft|AltLeft|Escape|Tab|Backspace|Slash)$/;
 // A user binding overrides the default key for one action; everything else keeps ACTIONS.
 const bindingsFor = action => (settings.bindings?.[action] ? [settings.bindings[action]] : ACTIONS[action]);
 const isHeld = action => bindingsFor(action).some(code => _held.has(code));
@@ -579,7 +589,14 @@ const wasPressed = action => bindingsFor(action).some(code => (_inStep ? _stepPr
 addEventListener('keydown', event => {
   if (bindingCapture) {
     event.preventDefault();
-    if (event.code !== 'Escape' && VALID_BINDING.test(event.code)) { settings.bindings[bindingCapture.action] = event.code; saveSettings(); }
+    const action = bindingCapture.action, code = event.code;
+    if (code === 'Escape') bindingWarning = '';
+    else if (!VALID_BINDING.test(code)) bindingWarning = `${keyName(code)} is not a supported key.`;
+    else {
+      const other = Object.keys(ACTIONS).find(a => a !== action && a !== 'action' && bindingsFor(a).includes(code));
+      if (other) bindingWarning = `${keyName(code)} is already used by ${other.toUpperCase()}.`;
+      else { settings.bindings[action] = code; saveSettings(); bindingWarning = ''; }
+    }
     bindingCapture = null;
     renderBindings();
     return;
@@ -920,6 +937,10 @@ const DEFAULT_SETTINGS = {
   invertY: false,
   crosshairColor: PALETTE.accent,
   crosshairSize: 26,
+  crosshairThickness: 2,
+  crosshairOpacity: 0.9,
+  crosshairStyle: 'cross',
+  leftHanded: false,
   hudScale: 1,
   uiScale: 1,
   highContrast: false,
@@ -936,7 +957,7 @@ const DEFAULT_SETTINGS = {
 };
 const SETTINGS_RANGES = {
   renderScale: [0.5, 1], drawDistance: [30, 80], particles: [0, 1], fov: [60, 90],
-  sensitivity: [0.4, 2.5], crosshairSize: [10, 48], hudScale: [0.75, 1.5], uiScale: [0.8, 1.4],
+  sensitivity: [0.4, 2.5], crosshairSize: [10, 48], crosshairThickness: [1, 4], crosshairOpacity: [0.2, 1], hudScale: [0.75, 1.5], uiScale: [0.8, 1.4],
   effectsVolume: [0, 1], ambienceVolume: [0, 1], masterVolume: [0, 1], interfaceVolume: [0, 1], musicVolume: [0, 1],
   radarSize: [80, 200], radarOpacity: [0.2, 1], fpsLimit: [0, 240],
 };
@@ -962,6 +983,7 @@ function loadSettings() {
       if (key === 'difficulty' && !DIFFICULTY[value]) continue;
       if (key === 'map' && !MAPS.some(map => map.name === value)) continue;
       if (key === 'crosshairColor' && !/^#[0-9a-f]{6}$/i.test(value)) continue;
+      if (key === 'crosshairStyle' && !['cross', 'dot'].includes(value)) continue;
       if (key === 'viewmodelColor' && !VIEWMODEL_COLORS.includes(value)) continue;
       merged[key] = value;
     } else if (key === 'bindings' && value && typeof value === 'object' && !Array.isArray(value)) {
@@ -1060,8 +1082,12 @@ function applyCrosshair() {
   const cross = $('cross');
   cross.style.setProperty('--ch', settings.crosshairColor);
   cross.style.setProperty('--cs', settings.crosshairSize + 'px');
+  cross.style.setProperty('--ct', settings.crosshairThickness + 'px');
+  cross.style.setProperty('--co', settings.crosshairOpacity);
+  cross.classList.toggle('dot', settings.crosshairStyle === 'dot');
 }
 function applyGraphics() {
+  _menuDirty = true;
   const scale = Math.min(settings.renderScale * autoScale, settings.batterySaver ? 0.6 : 1);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * clamp(scale, 0.5, 1));
   if (renderer.shadowMap.enabled !== settings.shadows) {
@@ -1076,7 +1102,12 @@ function applyGraphics() {
   scene.fog.far = settings.drawDistance;
   camera.far = settings.drawDistance + 60;
   camera.updateProjectionMatrix();
-  for (const map of MAPS) if (map.detailGroup) map.detailGroup.visible = map.group.visible && settings.detail;
+  for (const map of MAPS) {
+    if (!map.detailGroup) continue;
+    map.detailGroup.visible = map.group.visible;
+    // POTATO keeps landmarks (signs, lights, large furniture); only small trim is hidden.
+    for (const child of map.detailGroup.children) child.visible = settings.detail || child.userData.landmark === true;
+  }
   document.documentElement.style.setProperty('--hud-scale', settings.hudScale);
   document.documentElement.style.setProperty('--ui-scale', settings.uiScale);
   document.documentElement.classList.toggle('contrast', settings.highContrast);
@@ -1107,6 +1138,11 @@ function applyViewmodelColor() {
   viewAccent.emissive.set(color);
 }
 // Top-down radar on a 2D canvas: map boxes, bots and the player. No second 3D renderer.
+const _radarStyle = {
+  back: css(mix(PALETTE.background, '#000000', 0.25)),
+  ring: css(mix(PALETTE.foreground, PALETTE.background, 0.5)),
+  wall: css(mix(PALETTE.foreground, PALETTE.background, 0.55)),
+};
 function drawRadar() {
   const canvas = $('radar');
   const ctx = canvas.getContext('2d');
@@ -1114,9 +1150,9 @@ function drawRadar() {
   ctx.clearRect(0, 0, size, size);
   ctx.beginPath();
   ctx.arc(half, half, half - 1, 0, Math.PI * 2);
-  ctx.fillStyle = css(mix(PALETTE.background, '#000000', 0.25));
+  ctx.fillStyle = _radarStyle.back;
   ctx.fill();
-  ctx.strokeStyle = css(mix(PALETTE.foreground, PALETTE.background, 0.5));
+  ctx.strokeStyle = _radarStyle.ring;
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.save();
@@ -1125,7 +1161,7 @@ function drawRadar() {
   ctx.clip();
   ctx.translate(half, half);
   ctx.rotate(player.yaw);
-  ctx.fillStyle = css(mix(PALETTE.foreground, PALETTE.background, 0.55));
+  ctx.fillStyle = _radarStyle.wall;
   for (const c of colliders) {
     const x = (c.x - player.pos.x) * scale, z = (c.z - player.pos.z) * scale;
     if (Math.abs(x) > half + 40 || Math.abs(z) > half + 40) continue;
@@ -1205,10 +1241,13 @@ function benchStats(deltasMs) {
     p95Ms: +pct(0.95).toFixed(2),
     p99Ms: +pct(0.99).toFixed(2),
     low1Fps: +(1000 / lowAvg).toFixed(1),
+    maxMs: +sorted[sorted.length - 1].toFixed(2),
+    framesOver33: sorted.filter(ms => ms > 33.3).length,
+    framesOver50: sorted.filter(ms => ms > 50).length,
   };
 }
 function syncBenchmarkUI() {
-  fillChips($('bench-duration'), [[10, '10s'], [30, '30s'], [60, '60s']], benchDuration, value => { benchDuration = value; syncBenchmarkUI(); });
+  fillChips($('bench-duration'), [[10, '10s'], [30, '30s'], [60, '60s'], [120, '120s']], benchDuration, value => { benchDuration = value; syncBenchmarkUI(); });
   fillChips($('bench-map'), MAPS.map(map => [map.name, map.name]), benchMap, value => { benchMap = value; syncBenchmarkUI(); });
   fillChips($('bench-type'), [['fixed', 'FIXED QUALITY'], ['adaptive', 'ADAPTIVE QUALITY']], benchType, value => { benchType = value; syncBenchmarkUI(); });
   $('bench-renderer').textContent = glRendererName;
@@ -1255,6 +1294,11 @@ function benchStop(reason = 'done') {
   for (let i = 1; i < run.stamps.length; i++) deltas.push(run.stamps[i] - run.stamps[i - 1]);
   const warmup = Math.floor(deltas.length * 0.2);           // drop the first 20% as warm-up
   const measured = deltas.slice(warmup);
+  const measuredStamps = run.stamps.slice(warmup + 1);
+  const slowestFrames = measured
+    .map((ms, i) => ({ at: +((measuredStamps[i] - run.t0) / 1000).toFixed(2), ms: +ms.toFixed(1) }))
+    .sort((a, b) => b.ms - a.ms)
+    .slice(0, 5);
   const finalScale = autoScale;
   const finalBuffer = [renderer.domElement.width, renderer.domElement.height];
   const finalRatio = +renderer.getPixelRatio().toFixed(2);
@@ -1270,9 +1314,10 @@ function benchStop(reason = 'done') {
   if (measured.length < 10) { $('bench-status').textContent = `too short (${reason}), nothing measured`; return; }
   const stats = benchStats(measured);
   const result = {
-    version: '2.4.0',
+    version: '2.5.0',
     benchmarkType: run.type,
     renderer: glRendererName,
+    browser: navigator.userAgent,
     viewport: run.config.viewport,
     drawingBuffer: run.config.drawingBuffer,
     finalDrawingBuffer: finalBuffer,
@@ -1280,6 +1325,7 @@ function benchStop(reason = 'done') {
     finalPixelRatio: finalRatio,
     preset: run.config.preset,
     renderScale: run.config.renderScale,
+    fpsCap: run.saved.settings.fpsLimit,
     autoQuality: run.config.autoQuality,
     resolutionChanges: run.type === 'adaptive' ? run.scaleChanges : [],
     finalAutoScale: +finalScale.toFixed(2),
@@ -1293,6 +1339,10 @@ function benchStop(reason = 'done') {
     p95FrameMs: stats.p95Ms,
     p99FrameMs: stats.p99Ms,
     low1Fps: stats.low1Fps,
+    maxFrameMs: stats.maxMs,
+    framesOver33Ms: stats.framesOver33,
+    framesOver50Ms: stats.framesOver50,
+    slowestFrames,
     low1Definition: 'average FPS of the slowest 1% of frames',
     drawCalls: run.calls,
     triangles: run.triangles,
@@ -1509,7 +1559,11 @@ function objectiveText() {
 // ---- menu ----
 function openPanel(name) {
   if (name === 'play') { startRound(); return; }
-  if (name === 'exit') { if (history.length > 1) history.back(); return; }
+  if (name === 'exit') {
+    if (history.length > 1) history.back();
+    else $('exit-note')?.classList.remove('hidden');
+    return;
+  }
   if (state === 'over' || state === 'won') show('title');
   const panel = $('panel-' + name);
   const wasOpen = panel && !panel.classList.contains('hidden');
@@ -1580,7 +1634,7 @@ function renderMaps() {
     card.className = 'map-card' + (index === mapIndex ? ' on' : '');
     const canvas = document.createElement('canvas');
     canvas.width = 190; canvas.height = 96;
-    drawMapPreview(canvas, map);
+    drawMapCard(canvas, map);
     const title = document.createElement('b');
     title.textContent = map.name;
     const description = document.createElement('div');
@@ -1667,9 +1721,26 @@ function renderCustom() {
   });
   $('cosmetic-desc').textContent = `${COSMETIC_UNLOCKS.filter(unlock => level >= unlock.level).length}/${COSMETIC_UNLOCKS.length} crosshair colours unlocked at level ${level}.`;
 }
-const BINDABLE = [['jump', 'Jump'], ['fire', 'Fire'], ['reload', 'Reload'], ['sprint', 'Sprint'], ['crouch', 'Crouch'], ['slot1', 'Pistol'], ['slot2', 'Rifle'], ['slot3', 'Sniper']];
-let bindingCapture = null;
-const keyName = code => code.replace(/^Key/, '').replace(/^Digit/, '').replace('Space', 'SPACE').replace('Arrow', 'ARROW ').replace('ShiftLeft', 'SHIFT').replace('ControlLeft', 'CTRL');
+const BINDABLE = [
+  ['up', 'Forward'], ['down', 'Back'], ['left', 'Turn left'], ['right', 'Turn right'],
+  ['strafeLeft', 'Strafe left'], ['strafeRight', 'Strafe right'],
+  ['jump', 'Jump'], ['fire', 'Fire'], ['reload', 'Reload'], ['sprint', 'Sprint'], ['crouch', 'Crouch'],
+  ['slot1', 'Pistol'], ['slot2', 'Rifle'], ['slot3', 'Sniper'],
+  ['pause', 'Pause'], ['leave', 'Exit to Game Vibes'], ['mute', 'Mute'], ['help', 'Help'],
+];
+let bindingCapture = null, bindingWarning = '';
+const keyName = code => code.replace(/^Key/, '').replace(/^Digit/, '').replace('Space', 'SPACE').replace('Arrow', 'ARROW ').replace('ShiftLeft', 'SHIFT').replace('ControlLeft', 'CTRL').replace('Slash', '/').replace('Escape', 'ESC');
+function bindingConflicts() {
+  const used = new Map();
+  for (const action of Object.keys(ACTIONS)) {
+    if (action === 'action') continue;          // the menu confirm alias shares jump/fire on purpose
+    for (const code of bindingsFor(action)) {
+      if (!used.has(code)) used.set(code, []);
+      used.get(code).push(action);
+    }
+  }
+  return [...used.entries()].filter(([, actions]) => new Set(actions).size > 1).map(([code, actions]) => `${keyName(code)}: ${[...new Set(actions)].join(' / ')}`);
+}
 function renderBindings() {
   const holder = $('binding-list');
   if (!holder) return;
@@ -1681,20 +1752,26 @@ function renderBindings() {
     name.textContent = label;
     const button = document.createElement('button');
     button.className = 'mini';
-    button.textContent = bindingCapture?.action === action ? 'PRESS KEY…' : keyName(bindingsFor(action)[0]);
-    button.addEventListener('click', () => { bindingCapture = { action }; renderBindings(); });
+    button.textContent = bindingCapture?.action === action ? 'PRESS KEY…' : bindingsFor(action).map(keyName).join(' / ');
+    button.addEventListener('click', () => { bindingCapture = { action }; bindingWarning = ''; renderBindings(); });
     row.append(name, button);
     holder.appendChild(row);
   }
+  const conflicts = bindingConflicts();
+  const note = document.createElement('p');
+  note.className = 'hint dim';
+  note.style.color = bindingWarning || conflicts.length ? 'var(--yellow)' : '';
+  note.textContent = bindingWarning || (conflicts.length ? `Conflicts: ${conflicts.join(' · ')}` : 'No conflicting keys.');
+  holder.appendChild(note);
   const reset = document.createElement('button');
   reset.className = 'mini';
-  reset.textContent = 'RESET BINDINGS';
-  reset.addEventListener('click', () => { settings.bindings = {}; saveSettings(); renderBindings(); });
+  reset.textContent = 'RESTORE DEFAULTS';
+  reset.addEventListener('click', () => { settings.bindings = {}; bindingWarning = ''; saveSettings(); renderBindings(); });
   holder.appendChild(reset);
 }
 function syncMenuFeature() {
   if (!$('map-preview')) return;
-  drawMapPreview($('map-preview'), MAPS[mapIndex]);
+  drawMapCard($('map-preview'), MAPS[mapIndex]);
   $('feature-map').textContent = MAPS[mapIndex].name;
   $('feature-desc').textContent = MAPS[mapIndex].desc;
   $('feature-mode').textContent = settings.mode.toUpperCase();
@@ -1742,6 +1819,14 @@ function syncSettingsUI() {
   $('s-chcolor').value = settings.crosshairColor;
   $('s-chsize').value = settings.crosshairSize;
   $('v-chsize').textContent = settings.crosshairSize;
+  $('s-chthick').value = settings.crosshairThickness;
+  $('v-chthick').textContent = settings.crosshairThickness + 'px';
+  $('s-chopacity').value = Math.round(settings.crosshairOpacity * 100);
+  $('v-chopacity').textContent = Math.round(settings.crosshairOpacity * 100) + '%';
+  fillChips($('chstyle-chips'), [['cross', 'CROSS'], ['dot', 'DOT']], settings.crosshairStyle, style => {
+    settings.crosshairStyle = style; applyCrosshair(); saveSettings(); syncSettingsUI();
+  });
+  $('s-lefty').checked = settings.leftHanded;
   $('s-hud').value = Math.round(settings.hudScale * 100);
   $('v-hud').textContent = Math.round(settings.hudScale * 100) + '%';
   $('s-uiscale').value = Math.round(settings.uiScale * 100);
@@ -1829,6 +1914,9 @@ function wireMenu() {
   $('s-hud').addEventListener('input', event => { settings.hudScale = event.target.value / 100; document.documentElement.style.setProperty('--hud-scale', settings.hudScale); $('v-hud').textContent = Math.round(settings.hudScale * 100) + '%'; saveSettings(); });
   $('s-chcolor').addEventListener('input', event => { settings.crosshairColor = event.target.value; applyCrosshair(); saveSettings(); });
   $('s-chsize').addEventListener('input', event => { settings.crosshairSize = Number(event.target.value); applyCrosshair(); $('v-chsize').textContent = settings.crosshairSize; saveSettings(); });
+  $('s-chthick').addEventListener('input', event => { settings.crosshairThickness = Number(event.target.value); applyCrosshair(); $('v-chthick').textContent = settings.crosshairThickness + 'px'; saveSettings(); });
+  $('s-chopacity').addEventListener('input', event => { settings.crosshairOpacity = event.target.value / 100; applyCrosshair(); $('v-chopacity').textContent = event.target.value + '%'; saveSettings(); });
+  $('s-lefty').addEventListener('change', event => { settings.leftHanded = event.target.checked; saveSettings(); });
   onRange('s-radarsize', 'radarSize', () => { $('v-radarsize').textContent = settings.radarSize + 'px'; }, applyAllSettings, 1);
   onRange('s-radaropacity', 'radarOpacity', () => { $('v-radaropacity').textContent = Math.round(settings.radarOpacity * 100) + '%'; });
   $('s-radar').addEventListener('change', event => { settings.radar = event.target.checked; applyAllSettings(); saveSettings(); });
@@ -1864,6 +1952,15 @@ function wireMenu() {
 
   $('bench-start').addEventListener('click', benchStart);
   $('bench-stop').addEventListener('click', () => benchStop('stopped'));
+  $('bench-csv').addEventListener('click', () => {
+    try {
+      const data = JSON.parse($('bench-json').value);
+      $('bench-json').value = 'key,value\n' + Object.entries(data)
+        .map(([key, value]) => `${key},"${Array.isArray(value) ? value.join('; ') : typeof value === 'object' ? JSON.stringify(value) : value}"`)
+        .join('\n');
+      $('bench-status').textContent = 'CSV written to the box below (JSON replaced)';
+    } catch { $('bench-status').textContent = 'no JSON result to convert'; }
+  });
   $('p-name').addEventListener('change', event => {
     profile.name = (event.target.value.trim().slice(0, 14) || 'PLAYER').toUpperCase();
     saved.set('profile', profile);
@@ -2152,6 +2249,8 @@ function instanceBoxes(geometry, material, items, { castShadow = true } = {}) {
   mesh.instanceMatrix.needsUpdate = true;
   mesh.castShadow = castShadow;
   mesh.receiveShadow = true;
+  mesh.userData.items = items;
+  mesh.userData.lodState = items.map(() => true);
   mesh.computeBoundingSphere?.();
   return mesh;
 }
@@ -2423,22 +2522,26 @@ function buildMap(index) {
   group.add(detailGroup);
   const byRole = new Map();
   for (const item of [...(MAP_DECOR[map.name] ?? []), ...(MAP_DECOR_MORE[map.name] ?? [])]) {
-    const key = `${item.role}|${item.solid ? 1 : 0}`;
+    // Non-solid scenery is split into landmarks (kept on POTATO) and small detail (hidden).
+    const landmark = item.w * item.h * item.d > 6 || ['glow', 'light', 'sign', 'plant', 'accent'].includes(item.role);
+    const key = `${item.role}|${item.solid ? 1 : 0}|${landmark ? 1 : 0}`;
     if (!byRole.has(key)) byRole.set(key, []);
     byRole.get(key).push(item);
     if (item.solid) addC(item.x, item.z, item.w / 2, item.d / 2, (item.y ?? 0) + item.h);
   }
   for (const [key, items] of byRole) {
-    const [role, solid] = key.split('|');
+    const [role, solid, landmark] = key.split('|');
     const mesh = instanceBoxes(box, decorMaterial(role), items.map(item => ({
       x: item.x, y: (item.y ?? 0) + item.h / 2, z: item.z, w: item.w, h: item.h, d: item.d, ry: item.ry,
     })), { castShadow: solid === '1' });
+    mesh.userData.landmark = landmark === '1';
     (solid === '1' ? group : detailGroup).add(mesh);
   }
 
   map.group = group;
   map.detailGroup = detailGroup;
   map.colliders = collidersList;
+  map._prepared = false;
   const elapsed = performance.now() - started;
   const timing = _mapTimings[map.name] ?? (_mapTimings[map.name] = { loads: 0, lastMs: 0, totalMs: 0 });
   timing.loads++;
@@ -2475,6 +2578,21 @@ function ensureMap(index) {
   }
   return map;
 }
+// Upload a map's textures and compile its shader programs while it loads, not mid-fight.
+function prepareMapRender(map) {
+  try {
+    const textures = new Set([skyTexture(map.sky)]);
+    map.group.traverse(object => {
+      const material = object.material;
+      if (!material) return;
+      for (const item of Array.isArray(material) ? material : [material]) {
+        for (const key of ['map', 'emissiveMap', 'alphaMap']) if (item[key]) textures.add(item[key]);
+      }
+    });
+    for (const texture of textures) renderer.initTexture(texture);
+    renderer.compile(scene, camera);
+  } catch {}
+}
 function selectMap(index) {
   index = ((index % MAPS.length) + MAPS.length) % MAPS.length;
   ensureMap(index);
@@ -2492,8 +2610,73 @@ function selectMap(index) {
   colliders.length = 0;
   colliders.push(...map.colliders);
   player.pos.set(map.start[0], 0, map.start[1]);
+  if (!map._prepared) {
+    const started = performance.now();
+    prepareMapRender(map);
+    map._prepareMs = Math.round((performance.now() - started) * 100) / 100;
+    map._prepared = true;
+  }
   const label = $('mapname');
   if (label) label.textContent = map.name;
+  _menuDirty = true;
+}
+
+// Distance LOD for nonessential decoration: far instances are dropped with hysteresis.
+// Runs at 2 Hz, so it costs almost nothing. Essential geometry is never touched.
+const _lodUp = new THREE.Vector3(0, 1, 0);
+const _lodMatrix = new THREE.Matrix4(), _lodPos = new THREE.Vector3(), _lodQuat = new THREE.Quaternion(), _lodScale = new THREE.Vector3();
+let lodTimer = 0;
+function updateDetailLOD() {
+  const map = MAPS[mapIndex];
+  if (!map?.detailGroup) return;
+  const far = Math.min(settings.drawDistance * 0.8, 45), near = far - 6;
+  for (const mesh of map.detailGroup.children) {
+    const items = mesh.userData.items;
+    if (!items || !mesh.visible) continue;
+    const states = mesh.userData.lodState;
+    let changed = false;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const distance = Math.hypot(item.x - player.pos.x, item.z - player.pos.z);
+      const want = states[i] ? distance < far : distance < near;
+      if (want === states[i]) continue;
+      states[i] = want;
+      _lodPos.set(item.x, item.y, item.z);
+      _lodQuat.setFromAxisAngle(_lodUp, item.ry ?? 0);
+      _lodScale.set(want ? item.w : 0.0001, want ? item.h : 0.0001, want ? item.d : 0.0001);
+      mesh.setMatrixAt(i, _lodMatrix.compose(_lodPos, _lodQuat, _lodScale));
+      changed = true;
+    }
+    if (changed) mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+// Actual STRIKE screenshots for the map cards, loaded lazily with a procedural fallback.
+const _mapPreviews = new Map();
+function mapPreviewImage(map) {
+  const name = map.name.toLowerCase();
+  let entry = _mapPreviews.get(name);
+  if (!entry) {
+    const image = new Image();
+    entry = { image, ready: false, failed: false };
+    image.onload = () => { entry.ready = true; if (state === 'title') renderMaps(); };
+    image.onerror = () => { entry.failed = true; };
+    image.src = `previews/${name}.jpg`;
+    _mapPreviews.set(name, entry);
+  }
+  return entry;
+}
+function drawMapCard(canvas, map) {
+  if (!canvas) return;
+  const entry = mapPreviewImage(map);
+  if (!entry.ready) { drawMapPreview(canvas, map); return; }
+  const g = canvas.getContext('2d');
+  g.drawImage(entry.image, 0, 0, canvas.width, canvas.height);
+  g.fillStyle = 'rgba(0,0,0,0.42)';
+  g.fillRect(0, canvas.height - 15, canvas.width, 15);
+  g.fillStyle = '#ffffff';
+  g.font = '10px monospace';
+  g.fillText(map.name, 5, canvas.height - 4);
 }
 
 // Menu-driven map changes show a loading indicator while the map is built, one frame later.
@@ -2928,19 +3111,21 @@ function rayBlocked(origin, direction, maxT) {
   }
   return nearest;
 }
+// Reused vectors: these run every simulation step, so they must not allocate.
+const _rayOc = new THREE.Vector3(), _rayClosest = new THREE.Vector3();
 function raySphere(origin, direction, center, radius) {
-  const oc = center.clone().sub(origin);
+  const oc = _rayOc.subVectors(center, origin);
   const t = oc.dot(direction);
   if (t < 0) return null;
-  const closest = origin.clone().addScaledVector(direction, t);
+  const closest = _rayClosest.copy(origin).addScaledVector(direction, t);
   const d2 = closest.distanceToSquared(center);
   if (d2 > radius * radius) return null;
   return t - Math.sqrt(radius * radius - d2);
 }
+const _losEye = new THREE.Vector3(), _losDir = new THREE.Vector3();
 function lineOfSight(from, to) {
-  const eye = new THREE.Vector3(from.x, 1.55, from.z);
-  const target = new THREE.Vector3(to.x, 1.55, to.z);
-  const direction = target.clone().sub(eye);
+  const eye = _losEye.set(from.x, 1.55, from.z);
+  const direction = _losDir.set(to.x - from.x, 0, to.z - from.z);
   const distance = direction.length();
   direction.normalize();
   return rayBlocked(eye, direction, distance) === null;
@@ -3040,17 +3225,17 @@ function addFeed(text, head) {
   if (feed.length > 5) feed.shift();
 }
 
+const _enemyFrom = new THREE.Vector3(), _enemyTo = new THREE.Vector3(), _enemySpread = new THREE.Vector3();
 function enemyShoot(enemy, distance) {
   const type = enemy.type;
-  const from = new THREE.Vector3(enemy.group.position.x, 1.45 * type.scale, enemy.group.position.z);
-  const to = new THREE.Vector3(player.pos.x, 1.45, player.pos.z);
+  const from = _enemyFrom.set(enemy.group.position.x, 1.45 * type.scale, enemy.group.position.z);
+  const to = _enemyTo.set(player.pos.x, 1.45, player.pos.z);
   let chance = type.chance(distance);
   if (bobAmp > 0.3) chance *= 0.7;        // strafing helps
   if (player.crouching) chance *= 0.85;   // crouching helps too
   const hit = random() < chance;
-  const end = to.clone();
-  if (!hit) end.add(new THREE.Vector3((random() - 0.5) * 4, (random() - 0.5) * 2, (random() - 0.5) * 4));
-  addTracer(from, end, type.color);
+  if (!hit) to.add(_enemySpread.set((random() - 0.5) * 4, (random() - 0.5) * 2, (random() - 0.5) * 4));
+  addTracer(from, to, type.color);
   if (type.label === 'MARKSMAN') playN(0.12, 0.22, 1500);
   playN(0.05, 0.1, 1800);
   playFx(type.label === 'HEAVY' ? 180 : 300, 0.05, 'square', 150, 0.05);
@@ -3087,6 +3272,7 @@ function startReload() {
   playN(0.04, 0.12, 1800);
 }
 
+const _shotOrigin = new THREE.Vector3(), _shotDir = new THREE.Vector3(), _shotEnd = new THREE.Vector3(), _botCenter = new THREE.Vector3();
 function shoot() {
   const weaponNow = WEAPONS[weapon], ammo = ammoState[weapon];
   ammo.mag--;
@@ -3095,8 +3281,8 @@ function shoot() {
   recoil = weaponNow.kick;
   weaponNow.fire();
 
-  const origin = new THREE.Vector3(player.pos.x, player.eye + player.y, player.pos.z);
-  const direction = new THREE.Vector3(
+  const origin = _shotOrigin.set(player.pos.x, player.eye + player.y, player.pos.z);
+  const direction = _shotDir.set(
     -Math.cos(player.pitch) * Math.sin(player.yaw),
     Math.sin(player.pitch),
     -Math.cos(player.pitch) * Math.cos(player.yaw),
@@ -3114,11 +3300,11 @@ function shoot() {
     if (!enemy.alive) continue;
     const base = enemy.group.position, scale = enemy.type.scale;
     for (const [y, r] of [[1.75, 0.27], [1.0, 0.5]]) {
-      const t = raySphere(origin, direction, new THREE.Vector3(base.x, y * scale, base.z), r * scale);
+      const t = raySphere(origin, direction, _botCenter.set(base.x, y * scale, base.z), r * scale);
       if (t !== null && t > 0 && t < hitT) { hitT = t; hit = enemy; head = y > 1.5; }
     }
   }
-  const end = origin.clone().addScaledVector(direction, hit ? hitT : Math.min(wallT, 60));
+  const end = _shotEnd.copy(origin).addScaledVector(direction, hit ? hitT : Math.min(wallT, 60));
   addTracer(origin, end, hit ? PALETTE.yellow : PALETTE.foreground);
   if (hit) {
     hitFlash = 0.12;
@@ -3383,7 +3569,7 @@ function draw(dt) {
   const base = gun.userData.base;
   const reloadDip = player.reload > 0 ? 0.08 * Math.sin(Math.min(1, player.reload) * Math.PI) : 0;
   gun.position.set(
-    base.x + Math.sin(bob * 0.5) * 0.004 * bobAmp * motion,
+    (settings.leftHanded ? -1 : 1) * (base.x + Math.sin(bob * 0.5) * 0.004 * bobAmp * motion),
     base.y + Math.sin(bob) * 0.006 * bobAmp * motion - reloadDip - player.switchTimer * 0.5,
     base.z + recoil * 0.09 * motion,
   );
@@ -3468,6 +3654,8 @@ function draw(dt) {
     radarTimer -= dt;
     if (radarTimer <= 0) { radarTimer = 0.1; drawRadar(); }
   }
+  lodTimer -= dt;
+  if (lodTimer <= 0) { lodTimer = 0.5; updateDetailLOD(); }
   fpsFrames++;
   fpsElapsed += dt;
   if (state === 'playing') { roundSession.frames++; roundSession.seconds += dt; }
@@ -3519,7 +3707,7 @@ window.__strike = {
   get profile() { return profile; },
   get objective() { return objective; },
   stats: () => ({
-    version: '2.4.0', state, wave, score, kills, map: MAPS[mapIndex].name,
+    version: '2.5.0', state, wave, score, kills, map: MAPS[mapIndex].name,
     weapon: WEAPONS[weapon].name, fps: fpsValue,
     drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
     textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries,
@@ -3528,11 +3716,12 @@ window.__strike = {
     settings: { ...settings },
   }),
   benchStats: deltas => benchStats(deltas),
+  previews: () => [..._mapPreviews.entries()].map(([name, entry]) => ({ name, ready: entry.ready, failed: entry.failed })),
   loadStats: () => ({
     startupMs: startupMs === null ? null : Math.round(startupMs),
     mapCacheLimit: MAP_CACHE_LIMIT,
     cachedMaps: mapLoadOrder.map(i => MAPS[i].name),
-    maps: MAPS.map(map => ({ name: map.name, built: !!map.group, loads: _mapTimings[map.name]?.loads ?? 0, lastMs: _mapTimings[map.name]?.lastMs ?? 0 })),
+    maps: MAPS.map(map => ({ name: map.name, built: !!map.group, loads: _mapTimings[map.name]?.loads ?? 0, lastMs: _mapTimings[map.name]?.lastMs ?? 0, prepareMs: map._prepareMs ?? 0 })),
     sharedResources: _resources.size,
     textures: renderer.info.memory.textures,
     geometries: renderer.info.memory.geometries,
@@ -3546,6 +3735,7 @@ $('best').textContent = best === null ? '—' : formatScore(best);
 
 function show(next) {
   state = next;
+  if (next === 'title') _menuDirty = true;
   for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
 }
 
@@ -3594,7 +3784,7 @@ for (const line of document.querySelectorAll('.leave')) line.hidden = history.le
 
 // The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
 const STEP = 1 / 60, _clock = new THREE.Clock();
-let _accumulator = 0, _sinceRender = 0, _renderDt = 0, _scoreShown = -1;
+let _accumulator = 0, _sinceRender = 0, _renderDt = 0, _scoreShown = -1, _menuDirty = true;
 
 function frame() {
   if (startupMs === null) startupMs = performance.now() - _bootStart;
@@ -3650,16 +3840,22 @@ function frame() {
   _clicks.clear();
 
   if (showFrame) {
-    if (typeof draw === 'function') draw(_renderDt, _accumulator / STEP);
-    _renderDt = 0;
-    if (_scoreShown !== score) { _scoreShown = score; $('score').textContent = formatScore(score); }
-    shake = Math.max(0, shake - dt);
-    const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
-    camera.position.x += shakeX;
-    camera.position.y += shakeY;
-    renderer.render(scene, camera);
-    camera.position.x -= shakeX;
-    camera.position.y -= shakeY;
+    // POTATO draws the menu background once and keeps it: no GPU work while the menu idles.
+    if (!(state === 'title' && settings.preset === 'potato' && !_menuDirty)) {
+      if (typeof draw === 'function') draw(_renderDt, _accumulator / STEP);
+      _renderDt = 0;
+      if (_scoreShown !== score) { _scoreShown = score; $('score').textContent = formatScore(score); }
+      shake = Math.max(0, shake - dt);
+      const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+      camera.position.x += shakeX;
+      camera.position.y += shakeY;
+      renderer.render(scene, camera);
+      camera.position.x -= shakeX;
+      camera.position.y -= shakeY;
+      if (state === 'title') _menuDirty = false;
+    } else {
+      _renderDt = 0;                     // nothing to animate on a static menu frame
+    }
   }
 }
 
@@ -3696,7 +3892,7 @@ renderer.setAnimationLoop(frame);
 // #bench=<seconds>&type=fixed|adaptive&map=DUST&preset=low&scale=75 runs the benchmark
 // automatically and shows the result on screen, for hardware measurement from a screenshot.
 function startAutoBenchmark() {
-  const seconds = clamp(Number(launchParam('bench')) || 10, 5, 60);
+  const seconds = clamp(Number(launchParam('bench')) || 10, 5, 120);
   const type = launchParam('type') === 'adaptive' ? 'adaptive' : 'fixed';
   const wantedMap = launchParam('map');
   const preset = launchParam('preset');

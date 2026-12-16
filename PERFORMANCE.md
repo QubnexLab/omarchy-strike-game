@@ -3,7 +3,48 @@
 Measured on the Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM,
 1366x768 @ 60 Hz, Omarchy, Hyprland).
 
-## STRIKE 2.4 hardware benchmark matrix (current)
+## STRIKE 2.5 - frame consistency and the 2.4 comparison (current)
+
+Method: both builds ran the same benchmark (10 s warm-up excluded, fixed quality, explore
+mode, 30 s duration) through the GPU-backed browser at 1366x768, LOW 75%, back to back in the
+same session. The 2.4 build came from a clean git worktree of commit `8e612d3`.
+
+**Important environment note:** this session ran on battery power, and the browser delivered
+`requestAnimationFrame` at 30 Hz (median frame time exactly 33.3 ms) for *both* builds. The
+figures below therefore compare frame-time distributions at a 30 Hz cap, not peak throughput.
+They are not comparable with the 60 Hz matrix further down, which was measured when the browser
+ran at 60 Hz.
+
+| Map | Build | Avg FPS | Median | P95 | P99 | 1% low |
+|---|---|---|---|---|---|---|
+| DUST | 2.4 | 30.0 | 33.3 | 34.1 | 34.6 | 28.7 |
+| DUST | 2.5 | 30.0 | 33.3 | 34.9 | 35.9 | 27.7 |
+| OFFICE | 2.4 | 30.0 | 33.3 | 33.8 | 34.3 | 28.7 |
+| OFFICE | 2.5 | 30.0 | 33.3 | 33.9 | 34.6 | 26.6 |
+| NUKE | 2.4 | 30.0 | 33.3 | 33.7 | 34.2 | 28.8 |
+| NUKE | 2.5 | 30.0 | 33.3 | 33.9 | 35.2 | 25.7 |
+
+Reading: average FPS is identical (both pinned to the 30 Hz cap), P99 differs by at most 1 ms,
+and the 1% lows differ by 1-3 FPS in both directions, i.e. run-to-run noise. **No regression and
+no measurable gain could be shown in this capped session.** The renderer was
+`ANGLE (Intel, Mesa Intel(R) HD Graphics 6000 (BDW GT3), OpenGL ES 3.2)` for every run.
+
+### What 2.5 changed for frame consistency
+
+- Removed per-call allocations from the simulation hot paths: line of sight, bot fire, player
+  shots, sphere intersection and radar colour strings. These were the largest steady source of
+  garbage-collector pressure (up to hundreds of vector allocations per second in combat).
+- Map textures are uploaded (`renderer.initTexture`) and material programs compiled
+  (`renderer.compile`) while a map loads, so first-use shader compilation and texture uploads do
+  not land in active play.
+- Decoration LOD updates at 2 Hz with hysteresis instead of continuous matrix work.
+- POTATO does not re-render the menu background while the menu is idle.
+- Noise buffers for audio are cached.
+
+The 30 Hz session cap hides short hitches, so these changes are documented as implemented and
+code-verified rather than as a measured FPS gain.
+
+## STRIKE 2.4 hardware benchmark matrix (60 Hz session, historical for 2.5)
 
 Method: the game's own benchmark panel, launched through the GPU-backed
 `omarchy agent look` browser at the native **1366x768** viewport, 10 s per run, fixed quality
@@ -43,23 +84,19 @@ The four new maps at LOW · 75% (same conditions):
 | TRAINING | 1024x576 | 58.8 | 16.7 | 22.7 | 31.0 | 26.0 | 16 | 432 |
 | NIGHT | 1024x576 | 58.4 | 16.7 | 23.2 | 30.0 | 28.7 | 16 | 668 |
 
-Textures and geometries stay at 10-19 and 10-11 across the runs.
-
 ### How to read these numbers
 
 - The display is 60 Hz and rendering is driven by `requestAnimationFrame`, so the average is
-  **capped by vsync at 60 FPS**. A value near 60 means "kept up with every refresh"; it does not
-  show how much headroom exists above 60.
-- The P99 and 1% low columns show the occasional slow frames (shader warm-up, texture uploads,
-  background system load). Values between 20 and 37 FPS mean short hitches, not a low sustained rate.
+  **capped by vsync at 60 FPS**. A value near 60 means "kept up with every refresh".
+- The P99 and 1% low columns show occasional slow frames (shader warm-up, texture uploads,
+  background load). Values between 20 and 37 FPS mean short hitches, not a low sustained rate.
 - **60 FPS is a target, not a guarantee.** The 30 FPS fallback is comfortably met on every map.
-  A perfectly paced 60 without any dips is not proven.
 
 ### Recommended settings for this laptop
 
-- **LOW at 75%** (the default): about 59-60 FPS average on all seven maps, 1% low around 25-36.
-- **POTATO** if the counter dips below 40: half the pixels, minimum detail, no decoration.
-- MEDIUM/HIGH work too (about 56-59 FPS average) but cost more fill rate for little visible gain.
+- **LOW at 75%** (the default): about 59-60 FPS average on all seven maps at 60 Hz.
+- **POTATO** if the counter dips below 40: half the pixels, landmarks only.
+- MEDIUM/HIGH work too but cost more fill rate for little visible gain.
 - Keep automatic quality on and antialiasing off.
 
 ## What was optimized in 2.4
@@ -72,42 +109,29 @@ Textures and geometries stay at 10-19 and 10-11 across the runs.
 - Existing pools for tracers, lasers and sparks; cached noise buffers for audio.
 - HUD text written only when a value changes; radar redrawn at 10 Hz.
 
-## Historical measurements (NOT comparable with 2.4)
-
-These were made with different builds, conditions and statistics, and are kept only for context.
+## Historical measurements (NOT comparable)
 
 ### STRIKE 2.1 (historical, 1280x720 viewport)
-
-In-game FPS was read from the game's own FPS counter via OCR through the GPU-backed browser:
 
 | Settings | Avg FPS | Frame time |
 |---|---|---|
 | LOW preset (0.75 scale, shadows off), 60 cap | 38 | 26.2 ms |
 | LOW preset, 30 cap | ~25-30 (OCR noisy, not reliable) | ~40 ms |
 
-The 2.4 matrix above reports much higher numbers on the same GPU. The 2.1 run used a different
-scene, a cap and an OCR reading method; the two sets must not be compared directly.
+Different scene, cap and OCR reading method: not comparable with 2.4 or 2.5.
 
 ### STRIKE 2.2 (historical, software renderer)
 
-Headless Chromium with SwiftShader, 640x360 buffer, 10 s: 100 frames, 13.2 FPS. This number was
-later found to be computed incorrectly (warm-up frames dropped without recomputing the window, and
-clamped simulation deltas used as frame times), so it is not a valid measurement.
+Headless SwiftShader, 640x360, 10 s: 100 frames, 13.2 FPS. Later found to be computed
+incorrectly, so it is not a valid measurement.
 
 ### STRIKE 2.3 (historical, correction only)
 
-The statistics were corrected to use monotonic timestamps over one retained window. Synthetic
-checks: steady 60 Hz -> 59.9 FPS; 90 x 10 ms + 10 x 100 ms -> 52.6 FPS average and 10 FPS 1% low.
-No real-hardware run was made in 2.3.
-
-### Software renderer comparisons (historical, relative only)
-
-Headless SwiftShader numbers from 1.x/2.0 (title and in-game, LOW and POTATO) were useful only for
-relative comparisons between builds, never for hardware claims.
+Statistics corrected to monotonic timestamps over one retained window. Synthetic checks:
+steady 60 Hz -> 59.9 FPS; 90 x 10 ms + 10 x 100 ms -> 52.6 FPS average and 10 FPS 1% low.
 
 ## Unavailable metrics
 
-- NVIDIA GeForce 920M (nouveau) was not tested: switching GPUs requires changing the running session
-  configuration.
+- NVIDIA GeForce 920M (nouveau) was not tested.
 - GPU utilization and clock speeds were not recorded.
-- The renderer string comes from the browser; it identified Intel HD Graphics 6000 for every run.
+- The 2.5 comparison could not be run at 60 Hz because the session was on battery power.

@@ -1,11 +1,24 @@
-# STRIKE 2.4
+# STRIKE 2.5
 
-More Maps. Better Graphics. Smooth Performance.
+Classic Visuals. Consistent Performance. Complete Experience.
 
 A lightweight, offline, first-person arcade shooter for **Game Vibes** (Omarchy), built for old
 laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 1366×768, 8 GB RAM).
 One HTML file, three.js, Web Audio, no network. Fictional and stylized: no real-world weapons,
 tactics or violence beyond arcade hit markers.
+
+## What is new in 2.5
+
+- **Frame pacing work**: hot-path allocations removed (collision, line of sight, bot fire, player
+  shots, radar), map textures and shader programs prepared while loading instead of mid-fight.
+- **Distance LOD** for nonessential decoration, with hysteresis and a 2 Hz update.
+- **POTATO keeps landmarks**: signs, lights, plants and large furniture stay; only small trim is hidden.
+- **Actual map previews**: real STRIKE screenshots in `previews/`, loaded lazily with a procedural fallback.
+- **Expanded customization**: crosshair thickness, opacity and dot style; left-handed viewmodel.
+- **Complete key remapping** for movement, actions, slots, pause, help and mute, with conflict detection.
+- **Benchmark diagnostics**: 120 s runs, maximum frame time, frames over 33 ms and 50 ms, slowest
+  frames, browser string, FPS cap and CSV export.
+- **Standalone edition**: `strike-standalone.zip` runs without Game Vibes, with three.js included.
 
 ## What is new in 2.4
 
@@ -67,8 +80,18 @@ If it is missing, STRIKE shows a clear error screen instead of a blank page.
 | ? | Help overlay |
 | Q | Back to Game Vibes (when paused) |
 
-Keys can be rebound for jump, fire, reload, sprint, crouch and the three weapon slots
-(Settings › Controls).
+Keys can be rebound in Settings › Controls: movement, jump, fire, reload, sprint, crouch, weapon
+slots, pause, help, mute and exit. Conflicting keys are refused with a warning, and RESTORE
+DEFAULTS resets everything.
+
+Crosshair colour, size, thickness, opacity and style (cross or dot), HUD scale, radar size/opacity,
+UI scale and high contrast are in Settings › Interface and Accessibility. Left-handed viewmodel is
+in Customization.
+
+## Gamepad
+
+Gamepad support is not implemented: no controller was available to test it, and untested claims
+are not made here.
 
 ## Weapons
 
@@ -126,15 +149,16 @@ preference.
 
 ## Benchmark
 
-Main menu › BENCHMARK. Choose a duration (10 / 30 / 60 s), a map and a type:
+Main menu › BENCHMARK. Choose a duration (10 / 30 / 60 / 120 s), a map and a type:
 
 - **Fixed quality** keeps resolution and quality constant for the whole run.
 - **Adaptive quality** lets automatic quality change the render scale, and records every change.
 
 A run is isolated: map, mode, difficulty, FPS limit, preset, render scale, adaptive state and
 audio are restored afterwards, nothing is saved, and the player profile is not touched.
-Results (average FPS, median/P95/P99 frame time, 1% low, draw calls, triangles) can be copied as
-JSON.
+Results include average FPS, median/P95/P99 frame time, 1% low, maximum frame time, frames over
+33 ms and 50 ms, the slowest frames with their timestamps, draw calls, triangles and the browser
+string. Copy them as JSON or convert to CSV with COPY CSV.
 
 For automated measurement, append `#bench=10&type=fixed&map=DUST&preset=low&scale=75` to the page
 URL: the game runs that benchmark on load and shows the result on screen (used to produce the
@@ -156,17 +180,22 @@ Intel HD Graphics 6000. The NVIDIA 920M (nouveau) was not tested and is not assu
 If the frame rate is very low, make sure the browser uses hardware acceleration, lower the preset
 or set the render scale to 50%.
 
-## Sharing and archive
+## Sharing and archives
 
-The share archive `strike-share.zip` contains `index.html`, `icon.svg` and the three documents.
-`three.min.js` is the documented shared dependency and is not included. The screenshots directory
-is not packed into the archive to keep it small.
+- **Game Vibes edition**: `strike-share.zip` contains `index.html`, `icon.svg`, `previews/`, the
+  documents and the three.js license notice. `three.min.js` is the shared Game Vibes dependency and
+  is not included.
+- **Standalone edition**: `strike-standalone.zip` contains everything needed to play without
+  Game Vibes, including `three.min.js` (three.js 0.180, MIT). See `STANDALONE.md`.
+
+The screenshots directory is not packed into the archives to keep them small.
 
 ## Files
 
 - `index.html` - the whole game
 - `icon.svg` - the Game Vibes icon
-- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md` - docs
+- `previews/` - actual map screenshots used by the menu (procedural fallback if missing)
+- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md`, `STANDALONE.md`, `LICENSE-THREEJS.txt` - docs
 - `screenshots/` - current menu, panels and every map; `screenshots/before/` keeps the 2.3 versions for comparison
 
 ## Credits
