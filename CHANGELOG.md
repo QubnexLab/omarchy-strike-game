@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## 2.1.0
+
+### Added
+- Frame-level fixes (now permitted by the project owner):
+  - FPS limit: 30 / 45 / 60 / unlimited, with carry-over so the average matches the cap.
+  - Menu rendering throttled to 30 Hz.
+  - Battery saver (caps at 30 FPS and 0.6 render scale).
+  - Antialiasing read from the saved settings at startup (restart to apply).
+  - 60 Hz fixed simulation instead of 120 Hz.
+- Jump with gravity (Space; Space also fires while the pointer is not locked).
+- 2D radar minimap (canvas, 10 Hz): map outline, bots, player arrow, toggle in settings.
+- Reduced motion setting, viewmodel colour choice, glove/hand meshes on the viewmodels.
+- Match history (last 10 matches) in the profile panel.
+- Automatic pause when the window loses focus or becomes hidden.
+- Real-hardware benchmark attempt on the Intel HD 6000 (see PERFORMANCE.md).
+
+### Changed
+- Space is now both the keyboard fire key and the jump key.
+- `PERFORMANCE.md` now separates real-GPU numbers from software-rendered comparisons.
+
+### Not implemented (documented honestly)
+- Additional maps (WAREHOUSE, CITY, TRAINING, NIGHT) and lazy map loading.
+- Obstacle-course mode, exploration challenges, large map preview images in the menu.
+- Separate music/UI/ambience volume categories (only effects and ambience exist).
+- GPU switching test between Intel and NVIDIA.
+
+
 ## 2.0.0
 
 ### Added

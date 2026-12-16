@@ -4,6 +4,12 @@ Classic FPS. Modern Polish. Built for Low-End PCs.
 
 A lightweight, offline, first-person arena shooter for **Game Vibes** (Omarchy), designed for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
 
+## What is new in 2.1
+
+- FPS limit (30 / 45 / 60 / unlimited), menu throttling, battery saver, optional antialiasing at startup.
+- Jump (Space), crouch, sprint, radar minimap, reduced-motion option, viewmodel colour, match history.
+- Automatic pause when the window loses focus, 60 Hz simulation.
+
 ## What is new in 2.0
 
 - **Main menu** with PLAY, SELECT MAP, SETTINGS, PROFILE, CONTROLS and EXIT, plus the classic dark PC-game look.

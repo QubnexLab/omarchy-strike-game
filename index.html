@@ -77,6 +77,7 @@
   #fps { position: fixed; left: 22px; bottom: 68px; font-size: 13px; opacity: .75; pointer-events: none; display: none; }
   #fps.show { display: block; }
   #fps .slow { color: var(--red); }
+  #radar { position: fixed; left: 22px; top: 56px; width: 128px; height: 128px; opacity: .88; pointer-events: none; }
   #stamina { position: fixed; left: 22px; bottom: 52px; width: 200px; height: 3px; background: color-mix(in srgb, var(--foreground) 15%, transparent); pointer-events: none; }
   #stamina div { height: 100%; width: 100%; background: var(--cyan); }
 
@@ -106,6 +107,7 @@
   <div id="ammo"><div id="wname" class="dim">RIFLE</div><span id="mag">30</span> <span class="dim" id="reserve">/ 90</span></div>
 </div>
 <div id="fps"></div>
+<canvas id="radar" width="128" height="128"></canvas>
 
 <div id="title" class="screen show"><div>
   <h1>STRIKE <span id="version">2.0</span></h1>
@@ -131,6 +133,14 @@
     <div class="row"><span>Shadows</span><input id="s-shadows" type="checkbox"></div>
     <div class="row"><span>Automatic quality</span><input id="s-auto" type="checkbox"></div>
     <div class="row"><span>FPS counter</span><input id="s-fps" type="checkbox"></div>
+    <div class="row"><span>FPS limit</span></div>
+    <div class="chips" id="fps-chips"></div>
+    <div class="row"><span>Antialiasing <span class="dim">(restart)</span></span><input id="s-antialias" type="checkbox"></div>
+    <div class="row"><span>Battery saver</span><input id="s-battery" type="checkbox"></div>
+    <div class="row"><span>Reduced motion</span><input id="s-motion" type="checkbox"></div>
+    <div class="row"><span>Radar</span><input id="s-radar" type="checkbox"></div>
+    <div class="row"><span>Viewmodel colour</span></div>
+    <div class="chips" id="vm-chips"></div>
     <div class="row"><span>Field of view <b id="v-fov"></b></span><input id="s-fov" type="range" min="60" max="90" step="1"></div>
     <div class="row"><span>Mouse sensitivity <b id="v-sens"></b></span><input id="s-sens" type="range" min="40" max="250" step="5"></div>
     <div class="row"><span>Invert mouse Y</span><input id="s-invert" type="checkbox"></div>
@@ -156,6 +166,7 @@
     <div class="row"><span>Best score</span><span id="p-best"></span></div>
     <div class="row"><span>Kills / matches</span><span id="p-kills"></span></div>
     <div class="row"><span>Maps played</span><span id="p-maps"></span></div>
+    <div class="row"><span>Recent matches</span><span id="p-history"></span></div>
     <div class="row"><span>Playtime</span><span id="p-time"></span></div>
     <div class="row"><span>Achievements</span><span id="p-ach"></span></div>
     <button class="back" data-panel="main">BACK</button>
@@ -283,7 +294,7 @@ function random() {
 // Without WebGL nothing can draw, so say so in the window rather than show a title screen that never starts.
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: (saved.get('settings', {}) || {}).antialias !== false });
 } catch (error) {
   for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
   document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
@@ -351,7 +362,7 @@ addEventListener('resize', () => {
 const ACTIONS = {
   left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   strafeLeft: ['KeyA'], strafeRight: ['KeyD'],
-  sprint: ['ShiftLeft'], crouch: ['KeyC'],
+  sprint: ['ShiftLeft'], crouch: ['KeyC'], jump: ['Space'],
   action: ['Space', 'Enter'], reload: ['KeyR'],
   slot1: ['Digit1'], slot2: ['Digit2'], slot3: ['Digit3'],
   pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
@@ -450,7 +461,7 @@ const WEAPONS = [
 const ammoState = WEAPONS.map(w => ({ mag: w.mag, reserve: w.reserve }));
 let weapon = 1;
 
-const player = { pos: new THREE.Vector3(0, 0, 8), yaw: 0, pitch: 0, hp: 100, reload: 0, cooldown: 0, switchTimer: 0, eye: EYE, crouching: false };
+const player = { pos: new THREE.Vector3(0, 0, 8), yaw: 0, pitch: 0, hp: 100, reload: 0, cooldown: 0, switchTimer: 0, eye: EYE, crouching: false, y: 0, vy: 0 };
 const enemies = [];                     // { group, type, hp, alive, dying, aim, aimTime, punch, phase, speed, hold }
 let wave = 0, toSpawn = 0, spawnCap = 4, spawnTimer = 0, waveDelay = 0, kills = 0;
 let muzzle = 0, recoil = 0, hitFlash = 0, hurt = 0, bob = 0, bobAmp = 0, clockT = 0, stepTimer = 0;
@@ -554,6 +565,12 @@ const DEFAULT_SETTINGS = {
   particles: PRESETS.low.particles,
   autoQuality: true,
   showFps: false,
+  fpsLimit: 60,
+  antialias: true,
+  batterySaver: false,
+  reducedMotion: false,
+  viewmodelColor: 'accent',
+  radar: true,
   fov: 72,
   sensitivity: 1,
   invertY: false,
@@ -569,8 +586,9 @@ const DEFAULT_SETTINGS = {
 const SETTINGS_RANGES = {
   renderScale: [0.5, 1], drawDistance: [30, 80], particles: [0, 1], fov: [60, 90],
   sensitivity: [0.4, 2.5], crosshairSize: [10, 48], hudScale: [0.75, 1.5],
-  effectsVolume: [0, 1], ambienceVolume: [0, 1],
+  effectsVolume: [0, 1], ambienceVolume: [0, 1], fpsLimit: [0, 240],
 };
+const VIEWMODEL_COLORS = ['accent', 'red', 'green', 'yellow', 'magenta', 'cyan', 'orange'];
 
 // Stored settings are untrusted: unknown, missing or out-of-range values fall back to the defaults.
 function loadSettings() {
@@ -591,6 +609,7 @@ function loadSettings() {
       if (key === 'difficulty' && !DIFFICULTY[value]) continue;
       if (key === 'map' && !MAPS.some(map => map.name === value)) continue;
       if (key === 'crosshairColor' && !/^#[0-9a-f]{6}$/i.test(value)) continue;
+      if (key === 'viewmodelColor' && !VIEWMODEL_COLORS.includes(value)) continue;
       merged[key] = value;
     }
   }
@@ -613,7 +632,7 @@ const ACHIEVEMENTS = [
   { id: 'world-tour', name: 'WORLD TOUR', hint: 'Play all maps', test: p => Object.keys(p.maps).length >= MAPS.length },
 ];
 function loadProfile() {
-  const base = { name: 'PLAYER', xp: 0, kills: 0, matches: 0, seconds: 0, sniperKills: 0, bestWave: 0, achievements: {}, maps: {} };
+  const base = { name: 'PLAYER', xp: 0, kills: 0, matches: 0, seconds: 0, sniperKills: 0, bestWave: 0, achievements: {}, maps: {}, history: [] };
   const raw = saved.get('profile', null);
   if (!raw || typeof raw !== 'object') return base;
   const num = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback);
@@ -623,6 +642,7 @@ function loadProfile() {
     seconds: num(raw.seconds, 0), sniperKills: num(raw.sniperKills, 0), bestWave: num(raw.bestWave, 0),
     achievements: raw.achievements && typeof raw.achievements === 'object' ? raw.achievements : {},
     maps: raw.maps && typeof raw.maps === 'object' ? raw.maps : {},
+    history: Array.isArray(raw.history) ? raw.history.slice(0, 10) : [],
   };
 }
 const profile = loadProfile();
@@ -644,6 +664,8 @@ function recordMatch() {
   profile.bestWave = Math.max(profile.bestWave, wave);
   const mapName = MAPS[mapIndex].name;
   profile.maps[mapName] = (profile.maps[mapName] || 0) + 1;
+  profile.history.unshift({ mode: settings.mode, map: mapName, score, kills, wave });
+  profile.history = profile.history.slice(0, 10);
   checkAchievements();
   saved.set('profile', profile);
 }
@@ -659,7 +681,8 @@ function applyCrosshair() {
   cross.style.setProperty('--cs', settings.crosshairSize + 'px');
 }
 function applyGraphics() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * clamp(settings.renderScale, 0.5, 1));
+  const scale = settings.batterySaver ? Math.min(settings.renderScale, 0.6) : settings.renderScale;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * clamp(scale, 0.5, 1));
   if (renderer.shadowMap.enabled !== settings.shadows) {
     renderer.shadowMap.enabled = settings.shadows;
     sun.castShadow = settings.shadows;
@@ -679,6 +702,57 @@ function applyGraphics() {
 function applyAllSettings() {
   applyGraphics();
   applyCrosshair();
+  applyViewmodelColor();
+  $('radar').style.display = settings.radar ? 'block' : 'none';
+}
+let viewAccent = null, radarTimer = 0;
+function applyViewmodelColor() {
+  if (!viewAccent) return;
+  const color = PALETTE[settings.viewmodelColor] ?? PALETTE.accent;
+  viewAccent.color.set(color);
+  viewAccent.emissive.set(color);
+}
+// Top-down radar on a 2D canvas: map boxes, bots and the player. No second 3D renderer.
+function drawRadar() {
+  const canvas = $('radar');
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width, half = size / 2, range = 26, scale = (half - 6) / range;
+  ctx.clearRect(0, 0, size, size);
+  ctx.beginPath();
+  ctx.arc(half, half, half - 1, 0, Math.PI * 2);
+  ctx.fillStyle = css(mix(PALETTE.background, '#000000', 0.25));
+  ctx.fill();
+  ctx.strokeStyle = css(mix(PALETTE.foreground, PALETTE.background, 0.5));
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(half, half, half - 2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.translate(half, half);
+  ctx.rotate(player.yaw);
+  ctx.fillStyle = css(mix(PALETTE.foreground, PALETTE.background, 0.55));
+  for (const c of colliders) {
+    const x = (c.x - player.pos.x) * scale, z = (c.z - player.pos.z) * scale;
+    if (Math.abs(x) > half + 40 || Math.abs(z) > half + 40) continue;
+    ctx.fillRect(x - c.hw * scale, z - c.hd * scale, c.hw * 2 * scale, c.hd * 2 * scale);
+  }
+  ctx.fillStyle = PALETTE.red;
+  for (const enemy of enemies) {
+    if (!enemy.alive) continue;
+    const x = (enemy.group.position.x - player.pos.x) * scale, z = (enemy.group.position.z - player.pos.z) * scale;
+    ctx.beginPath();
+    ctx.arc(x, z, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle = PALETTE.accent;
+  ctx.beginPath();
+  ctx.moveTo(half, half - 7);
+  ctx.lineTo(half - 5, half + 5);
+  ctx.lineTo(half + 5, half + 5);
+  ctx.closePath();
+  ctx.fill();
 }
 function applyPreset(name) {
   const preset = PRESETS[name];
@@ -778,6 +852,9 @@ function renderProfile() {
   const unlocked = ACHIEVEMENTS.filter(a => profile.achievements[a.id]).map(a => a.name);
   $('p-ach').textContent = unlocked.length ? unlocked.join(', ') : 'none yet';
   $('p-maps').textContent = Object.keys(profile.maps).length ? Object.entries(profile.maps).map(([name, n]) => `${name} ${n}`).join(' · ') : '—';
+  $('p-history').textContent = profile.history.length
+    ? profile.history.map(h => `${h.mode} ${h.map} ${h.score}pts`).join(' · ')
+    : 'no matches yet';
 }
 function syncSettingsUI() {
   for (const [name, value] of Object.entries(PRESETS)) {
@@ -802,6 +879,16 @@ function syncSettingsUI() {
   $('s-vol').value = Math.round(settings.effectsVolume * 100);
   $('v-vol').textContent = Math.round(settings.effectsVolume * 100) + '%';
   fillChips($('preset-chips'), Object.keys(PRESETS).map(name => [name, name.toUpperCase()]), settings.preset, applyPreset);
+  $('s-antialias').checked = settings.antialias;
+  $('s-battery').checked = settings.batterySaver;
+  $('s-motion').checked = settings.reducedMotion;
+  $('s-radar').checked = settings.radar;
+  fillChips($('fps-chips'), [[0, 'UNLIMITED'], [30, '30'], [45, '45'], [60, '60']], settings.fpsLimit, value => {
+    settings.fpsLimit = value; saveSettings(); syncSettingsUI();
+  });
+  fillChips($('vm-chips'), VIEWMODEL_COLORS.map(color => [color, color.toUpperCase()]), settings.viewmodelColor, color => {
+    settings.viewmodelColor = color; applyViewmodelColor(); saveSettings(); syncSettingsUI();
+  });
   fillChips($('mode-chips'), Object.entries(MODES).map(([name, description]) => [name, name.toUpperCase()]), settings.mode, name => {
     settings.mode = name; saveSettings();
     $('mode-desc').textContent = MODES[name];
@@ -820,6 +907,10 @@ function wireMenu() {
   $('s-shadows').addEventListener('change', event => { settings.shadows = event.target.checked; applyGraphics(); saveSettings(); });
   $('s-auto').addEventListener('change', event => { settings.autoQuality = event.target.checked; saveSettings(); });
   $('s-fps').addEventListener('change', event => { settings.showFps = event.target.checked; applyGraphics(); saveSettings(); });
+  $('s-antialias').addEventListener('change', event => { settings.antialias = event.target.checked; saveSettings(); });
+  $('s-battery').addEventListener('change', event => { settings.batterySaver = event.target.checked; applyGraphics(); saveSettings(); });
+  $('s-motion').addEventListener('change', event => { settings.reducedMotion = event.target.checked; saveSettings(); });
+  $('s-radar').addEventListener('change', event => { settings.radar = event.target.checked; applyAllSettings(); saveSettings(); });
   $('s-fov').addEventListener('input', event => { settings.fov = Number(event.target.value); camera.fov = settings.fov; camera.updateProjectionMatrix(); $('v-fov').textContent = settings.fov; saveSettings(); });
   $('s-sens').addEventListener('input', event => { settings.sensitivity = event.target.value / 100; $('v-sens').textContent = settings.sensitivity.toFixed(2); saveSettings(); });
   $('s-invert').addEventListener('change', event => { settings.invertY = event.target.checked; saveSettings(); });
@@ -1152,6 +1243,7 @@ function makeEnemyMesh(type) {
 function buildGuns() {
   const dark = new THREE.MeshStandardMaterial({ color: mix(PALETTE.foreground, '#000000', 0.55), roughness: 0.4, metalness: 0.6 });
   const accent = new THREE.MeshStandardMaterial({ color: PALETTE.accent, emissive: PALETTE.accent, emissiveIntensity: 0.5 });
+  viewAccent = accent;
   const flashMaterial = new THREE.MeshBasicMaterial({ color: PALETTE.yellow });
   const flashGeometry = new THREE.SphereGeometry(0.06, 6, 6);
   gunModels = [];
@@ -1231,6 +1323,26 @@ function buildGuns() {
   sniper.userData.base = sniper.position.clone();
 
   gunModels = [pistol, rifle, sniper];
+  // Simple gloved hands on the grip, plus a foregrip hand on the long guns.
+  const gloveMaterial = new THREE.MeshStandardMaterial({ color: mix(PALETTE.orange, PALETTE.background, 0.35), roughness: 0.9 });
+  const sleeveMaterial = new THREE.MeshStandardMaterial({ color: mix(PALETTE.accent, PALETTE.background, 0.55), roughness: 0.9 });
+  const handGeometry = new THREE.BoxGeometry(0.075, 0.075, 0.16);
+  const sleeveGeometry = new THREE.BoxGeometry(0.09, 0.09, 0.2);
+  for (const [gunMesh, long] of [[pistol, false], [rifle, true], [sniper, true]]) {
+    const hand = new THREE.Mesh(handGeometry, gloveMaterial);
+    hand.position.set(0.005, -0.135, 0.075);
+    hand.rotation.x = -0.15;
+    gunMesh.add(hand);
+    const sleeve = new THREE.Mesh(sleeveGeometry, sleeveMaterial);
+    sleeve.position.set(0.02, -0.17, 0.23);
+    gunMesh.add(sleeve);
+    if (long) {
+      const fore = new THREE.Mesh(handGeometry, gloveMaterial);
+      fore.position.set(0, -0.03, -0.32);
+      fore.rotation.x = 0.1;
+      gunMesh.add(fore);
+    }
+  }
   for (const gunMesh of gunModels) camera.add(gunMesh);
 }
 
@@ -1505,7 +1617,7 @@ function shoot() {
   recoil = weaponNow.kick;
   weaponNow.fire();
 
-  const origin = new THREE.Vector3(player.pos.x, player.eye, player.pos.z);
+  const origin = new THREE.Vector3(player.pos.x, player.eye + player.y, player.pos.z);
   const direction = new THREE.Vector3(
     -Math.cos(player.pitch) * Math.sin(player.yaw),
     Math.sin(player.pitch),
@@ -1549,6 +1661,8 @@ function reset() {
   player.hp = 100;
   player.eye = EYE;
   player.crouching = false;
+  player.y = 0;
+  player.vy = 0;
   player.reload = 0;
   player.cooldown = 0;
   player.switchTimer = 0;
@@ -1605,6 +1719,11 @@ function update(dt) {
   player.pos.z += mz * speed * dt;
   collide(player.pos, 0.4);
   player.eye = THREE.MathUtils.damp(player.eye, player.crouching ? 1.05 : EYE, 10, dt);
+  // Jump and gravity (the floor is flat, jumping dodges shots).
+  if (wasPressed('jump') && player.y <= 0.001) { player.vy = 5; playFx(300, 0.08, 'triangle', 520, 0.04); }
+  player.vy -= 14 * dt;
+  player.y = Math.max(0, player.y + player.vy * dt);
+  if (player.y === 0 && player.vy < 0) player.vy = 0;
   bobAmp = THREE.MathUtils.damp(bobAmp, length > 0 ? (sprinting ? 1.4 : 1) : 0, 8, dt);
   bob += dt * (sprinting ? 12 : 9) * (0.4 + bobAmp);
   if (length > 0) {
@@ -1639,8 +1758,8 @@ function update(dt) {
   // Fire.
   player.cooldown = Math.max(0, player.cooldown - dt);
   const weaponNow = WEAPONS[weapon], ammo = ammoState[weapon];
-  const trigger = wasPressed('action') || wasClicked(0);
-  const held = isHeld('action') || mouseDown;
+  const trigger = (!locked && wasPressed('action')) || wasClicked(0);
+  const held = (!locked && isHeld('action')) || mouseDown;
   const firing = weaponNow.auto ? (trigger || held) : trigger;
   if (firing && player.cooldown <= 0 && player.reload <= 0) {
     if (ammo.mag > 0) shoot();
@@ -1743,9 +1862,10 @@ let fpsFrames = 0, fpsElapsed = 0, fpsValue = 0;
 function draw(dt) {
   clockT += dt;
   if (state !== 'playing') { lookX = 0; lookY = 0; mouseDown = false; mouseRight = false; }
+  if (settings.reducedMotion) shake = 0;
 
   // Camera.
-  camera.position.set(player.pos.x, player.eye, player.pos.z);
+  camera.position.set(player.pos.x, player.eye + player.y, player.pos.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
 
   // Sniper scope: narrow the field of view, hide the gun.
@@ -1757,6 +1877,7 @@ function draw(dt) {
   }
 
   // Gun bob, recoil, switching and reloading.
+  const motion = settings.reducedMotion ? 0 : 1;
   recoil = Math.max(0, recoil - dt * 8);
   player.switchTimer = Math.max(0, player.switchTimer - dt);
   const gun = gunModels[weapon];
@@ -1764,11 +1885,11 @@ function draw(dt) {
   const base = gun.userData.base;
   const reloadDip = player.reload > 0 ? 0.08 * Math.sin(Math.min(1, player.reload) * Math.PI) : 0;
   gun.position.set(
-    base.x + Math.sin(bob * 0.5) * 0.004 * bobAmp,
-    base.y + Math.sin(bob) * 0.006 * bobAmp - reloadDip - player.switchTimer * 0.5,
-    base.z + recoil * 0.09,
+    base.x + Math.sin(bob * 0.5) * 0.004 * bobAmp * motion,
+    base.y + Math.sin(bob) * 0.006 * bobAmp * motion - reloadDip - player.switchTimer * 0.5,
+    base.z + recoil * 0.09 * motion,
   );
-  gun.rotation.x = recoil * 0.12;
+  gun.rotation.x = recoil * 0.12 * motion;
   const flash = gun.userData.flash;
   flash.visible = muzzle > 0;
   if (muzzle > 0) flash.scale.setScalar(1 + Math.sin(muzzle * 300) * 0.3);
@@ -1843,6 +1964,10 @@ function draw(dt) {
   // HUD, batched: only touch the DOM when a value actually changes.
   autoQuality(dt);
   updateAmbience();
+  if (settings.radar && state === 'playing') {
+    radarTimer -= dt;
+    if (radarTimer <= 0) { radarTimer = 0.1; drawRadar(); }
+  }
   fpsFrames++;
   fpsElapsed += dt;
   if (fpsElapsed >= 0.5) { fpsValue = Math.round(fpsFrames / fpsElapsed); fpsFrames = 0; fpsElapsed = 0; }
@@ -1924,11 +2049,18 @@ function endRound(won, { title, detail } = {}) {
 for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
 
 // The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
-const STEP = 1 / 120, _clock = new THREE.Clock();
-let _accumulator = 0;
+const STEP = 1 / 60, _clock = new THREE.Clock();
+let _accumulator = 0, _skipDt = 0;
 
 function frame() {
-  const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+  const raw = Math.min(_clock.getDelta(), 0.1);     // a hidden window must not leap ahead
+  const dt = raw + _skipDt;
+  // Frame limiter: menus render at 30 Hz, gameplay at the chosen cap, battery saver caps at 30.
+  // Leftover time carries over, so the average lands on the cap instead of locking to the display cadence.
+  const limit = state === 'playing' ? (settings.batterySaver ? Math.min(settings.fpsLimit || 60, 30) : settings.fpsLimit) : 30;
+  const interval = limit > 0 ? 1 / limit : 0;
+  if (interval > 0 && dt < interval - 0.002) { _skipDt = dt; return; }
+  _skipDt = interval > 0 ? Math.max(0, dt - interval) : 0;
 
   if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
   if (state === 'help') {
@@ -1995,6 +2127,9 @@ addEventListener('mouseup', event => {
   if (event.button === 2) mouseRight = false;
 });
 addEventListener('blur', () => { mouseDown = false; mouseRight = false; });
+// Pause when the window loses focus or is hidden, so nothing keeps running in the background.
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') show('paused'); });
+addEventListener('blur', () => { if (state === 'playing') show('paused'); });
 
 build();
 reset();
