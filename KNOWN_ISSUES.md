@@ -1,6 +1,6 @@
 # Known issues
 
-STRIKE 2.6.0-rc.1, honestly reported. None of these is a crash or data loss.
+STRIKE 3.0.0, honestly reported. None of these is a crash or data loss.
 
 ## Performance
 

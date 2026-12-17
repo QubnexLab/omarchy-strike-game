@@ -1,6 +1,6 @@
 # TESTING
 
-Build: STRIKE 2.6.0-rc.2
+Build: STRIKE 3.0.0
 Date: 2026-12-16
 Hardware: Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM, 1366x768 @ 60 Hz).
 System: Omarchy / Arch Linux, Hyprland. The 2.6 benchmarks ran on **AC power** with the display at
@@ -16,6 +16,22 @@ Two renderers were used and never mixed:
 
 Legend: **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. Test kinds: (A) automated,
 (D) debug-assisted, (M) manual, (H) real hardware.
+
+## STRIKE 3.0.0 owner-verified manual checks
+
+Recorded from the owner's answers on the actual desktop (2026-12-17). No code changed
+after 2.6.0-rc.2, so the RC.2 automated results below still apply.
+
+| Check | Verified by | Result |
+|---|---|---|
+| Pointer lock, mouse camera, Esc pause, RESUME re-locks | owner | PASS |
+| Audio: gunshots, menu clicks, ambience, music pad, mute | owner | PASS |
+| Exit to Game Vibes and relaunch keeps profile and settings | owner | PASS |
+| Pause/resume round trip (playing -> paused -> playing -> menu) | agent, headless | PASS |
+| Standalone offline execution (paths with spaces) | agent | PASS |
+| Physical gamepad | - | NOT TESTED |
+| Firefox | - | NOT TESTED |
+| NVIDIA 920M | - | BLOCKED |
 
 ## STRIKE 2.6.0-rc.1 results
 

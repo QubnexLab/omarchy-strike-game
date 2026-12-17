@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 3.0.0
+
+First stable release. No gameplay, rendering or simulation changes since 2.6.0-rc.2; this entry marks the release and records the verification.
+
+### Verified
+- Owner-verified on the actual desktop: pointer lock and mouse camera, Esc pause and resume, all audio including music and mute, exit to Game Vibes and relaunch with profile and settings intact.
+- Agent-verified: pause/resume round trip, standalone offline execution, both packages extract and run (including a path with spaces), 7 map previews, settings persistence.
+- Automated regression results from 2.6.0-rc.2 still apply (unchanged code): all 7 maps and 6 modes, resource stress, collision audit, benchmark isolation.
+
+### Not verified (optional, documented)
+- Physical gamepad, Firefox, NVIDIA GeForce 920M.
+
+### Known limitations
+- 60 FPS is not permanently locked; see `KNOWN_ISSUES.md`.
+
 ## 2.6.0-rc.2
 
 ### Added

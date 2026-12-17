@@ -3,6 +3,10 @@
 Measured on the Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM,
 1366x768 @ 60 Hz, Omarchy, Hyprland).
 
+**STRIKE 3.0.0 reuses these results.** No rendering or simulation code changed after 2.6.0-rc.2,
+so no new benchmark run was made for 3.0.0; the RC.2 verification and the 60 Hz comparison below
+are the current performance data.
+
 ## STRIKE 2.6 - 60 Hz comparison of 2.4, 2.5 and 2.6
 
 Conditions: **AC power** (`AC/online = 1`, battery charging), display mode 1366x768 at

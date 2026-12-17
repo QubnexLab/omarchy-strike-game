@@ -1,13 +1,23 @@
-# STRIKE 2.6
+# STRIKE 3.0
 
-Final Polish. Reliable Performance. Ready for Release.
+Classic Graphics. Smooth Performance. Built for Low-End PCs.
 
-A lightweight, offline, first-person arcade shooter for **Game Vibes** (Omarchy), built for old
-laptops such as a Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 1366×768, 8 GB RAM).
-One HTML file, three.js, Web Audio, no network. Fictional and stylized: no real-world weapons,
-tactics or violence beyond arcade hit markers.
+Stable release. A lightweight, offline, first-person arcade shooter for **Game Vibes**
+(Omarchy), built for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U,
+Intel HD Graphics 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
+Fictional and stylized: no real-world weapons, tactics or violence beyond arcade hit markers.
 
-Status: **2.6.0-rc.1 release candidate**. See `KNOWN_ISSUES.md` and `MANUAL_TEST_CHECKLIST.md`.
+The essential manual checks were verified by the owner (pointer lock and mouse look, audio and
+mute, exit to Game Vibes and relaunch); pause/resume and standalone execution were verified by
+the agent. Optional items (physical gamepad, Firefox, NVIDIA 920M) remain unverified and are not
+advertised as supported. See `KNOWN_ISSUES.md` and `MANUAL_TEST_CHECKLIST.md`.
+
+## What is new in 3.0
+
+- Stable release label. No gameplay or render changes since 2.6.0-rc.2: the RC.2 performance
+  results still apply (the rendering and simulation code is unchanged).
+- Verified manual checks recorded in `TESTING.md`.
+- Original tagline: *Classic Graphics. Smooth Performance. Built for Low-End PCs.*
 
 ## What is new in 2.6
 
