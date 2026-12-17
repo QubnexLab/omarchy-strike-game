@@ -1,0 +1,86 @@
+name: Bug report
+description: Something in STRIKE does not work as expected
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. Please check `KNOWN_ISSUES.md` first, and `MANUAL_TEST_CHECKLIST.md` for things that need a human at the keyboard.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A short description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open STRIKE from Game Vibes
+        2. Select WAREHOUSE, Survival
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: false
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Game Vibes (strike-share.zip)
+        - Standalone (strike-standalone.zip)
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Game Vibes browser (Chromium)
+        - Chromium
+        - Firefox
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: preset
+    attributes:
+      label: Graphics preset
+      options:
+        - POTATO
+        - LOW (default)
+        - MEDIUM
+        - HIGH
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: STRIKE version
+      description: Shown in the menu footer (for example 3.0.0).
+      placeholder: 3.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs, screenshots or anything else
+      description: Console errors are especially useful (open the browser console with F12).
+    validations:
+      required: false
+  - type: checkboxes
+    id: gpu
+    attributes:
+      label: Graphics
+      options:
+        - label: I am on the Dell Inspiron 5558 / Intel HD Graphics 6000
+        - label: I am using the NVIDIA GPU

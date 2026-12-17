@@ -1,141 +1,54 @@
-# STRIKE 3.0
+![STRIKE](assets/banner.png)
 
-Classic Graphics. Smooth Performance. Built for Low-End PCs.
+# STRIKE
 
-Stable release. A lightweight, offline, first-person arcade shooter for **Game Vibes**
-(Omarchy), built for old laptops such as a Dell Inspiron 5558 (Intel i5-5250U,
-Intel HD Graphics 6000, 1366×768, 8 GB RAM). One HTML file, three.js, Web Audio, no network.
-Fictional and stylized: no real-world weapons, tactics or violence beyond arcade hit markers.
+**Classic Graphics. Smooth Performance. Built for Low-End PCs.**
 
-The essential manual checks were verified by the owner (pointer lock and mouse look, audio and
-mute, exit to Game Vibes and relaunch); pause/resume and standalone execution were verified by
-the agent. Optional items (physical gamepad, Firefox, NVIDIA 920M) remain unverified and are not
-advertised as supported. See `KNOWN_ISSUES.md` and `MANUAL_TEST_CHECKLIST.md`.
+`v3.0.0` · offline · Omarchy Game Vibes · Intel HD 6000 friendly · keyboard + mouse · optional gamepad
 
-## What is new in 3.0
+A lightweight, offline, first-person arcade shooter for **Omarchy Game Vibes**, made for old
+laptops such as the Dell Inspiron 5558 (Intel i5-5250U, Intel HD Graphics 6000, 1366×768, 8 GB RAM).
+One HTML file, three.js, Web Audio, no network, no accounts. Everything is fictional and stylized:
+arcade hit markers, no real-world weapons or tactics.
 
-- Stable release label. No gameplay or render changes since 2.6.0-rc.2: the RC.2 performance
-  results still apply (the rendering and simulation code is unchanged).
-- Verified manual checks recorded in `TESTING.md`.
-- Original tagline: *Classic Graphics. Smooth Performance. Built for Low-End PCs.*
+**[Download](https://github.com/QubnexLab/omarchy-strike-game/releases/latest)** · [Website](https://qubnexlab.github.io/omarchy-strike-game/) · [Changelog](CHANGELOG.md) · [Known issues](KNOWN_ISSUES.md)
 
-## What is new in 2.6
+## Downloads
 
-- **Optional gamepad support** (standard mapping, dead zone and sensitivity, menu navigation).
-- **Six interface themes**: classic, desert amber, industrial blue, monochrome, retro green, high contrast.
-- **Profile export/import** with validation and confirmation, plus a separate profile reset.
-- **Adaptive quality information** and crosshair reset.
-- **Objective polish**: course countdown, medals and best time in the HUD.
-- **Benchmark power and cadence reporting** (2.6.0-rc.2): the result records the optional Battery
-  Status API state and the measured frame cadence, and says when a low cadence - not the game's FPS
-  limiter - is limiting the numbers.
+| Edition | File | Notes |
+|---|---|---|
+| Game Vibes | `strike-3.0.0-game-vibes.zip` | For Omarchy; uses the shared `three.min.js` that Game Vibes keeps beside the games |
+| Standalone | `strike-3.0.0-standalone.zip` | Runs anywhere; includes three.js (MIT) |
 
-## What is new in 2.5
+Checksums: [`SHA256SUMS`](SHA256SUMS).
 
-- **Frame pacing work**: hot-path allocations removed (collision, line of sight, bot fire, player
-  shots, radar), map textures and shader programs prepared while loading instead of mid-fight.
-- **Distance LOD** for nonessential decoration, with hysteresis and a 2 Hz update.
-- **POTATO keeps landmarks**: signs, lights, plants and large furniture stay; only small trim is hidden.
-- **Actual map previews**: real STRIKE screenshots in `previews/`, loaded lazily with a procedural fallback.
-- **Expanded customization**: crosshair thickness, opacity and dot style; left-handed viewmodel.
-- **Complete key remapping** for movement, actions, slots, pause, help and mute, with conflict detection.
-- **Benchmark diagnostics**: 120 s runs, maximum frame time, frames over 33 ms and 50 ms, slowest
-  frames, browser string, FPS cap and CSV export.
-- **Standalone edition**: `strike-standalone.zip` runs without Game Vibes, with three.js included.
+## Screenshots
 
-## What is new in 2.4
-
-- **Four new environments**: WAREHOUSE, CITY, TRAINING and NIGHT. Seven maps total.
-- **Three objective modes**: OBSTACLE COURSE, EXPLORATION CHALLENGE and COLLECTION CHALLENGE,
-  with per-map personal records.
-- **Platform physics**: raised geometry can be stepped onto, jumped onto and fallen from; the
-  TRAINING course is built on it.
-- **Lazy map loading**: a map is built when selected, two maps are kept in a cache, and shared
-  resources are reference counted and disposed safely.
-- **Procedural material library**: 15 cached canvas textures (sandstone, plaster, concrete, brick,
-  wood, plywood, painted metal, corrugated metal, carpet, ceramic tile, industrial floor, asphalt,
-  pavement, fabric, signs), plus instanced scenery to keep draw calls low.
-- **Redesigned menu** with a left navigation column, featured map preview, map cards, mode cards,
-  statistics and customization panels.
-- **Settings tabs**: Graphics, Controls, Audio, Interface, Accessibility, Advanced.
-- **Pause menu** and a **match summary** (map, mode, score, session time, XP, achievements, average FPS).
-- **Audio buses** (master, effects, ambience, interface, music), per-map ambience and optional
-  original music.
-- **Rebindable keys**, profile schema 3 with map statistics and records, migrated from older profiles.
-
-## System requirements
-
-- A WebGL browser (Chromium or Firefox) with hardware acceleration.
-- Omarchy with Game Vibes for the launcher integration.
-- Target: 1366×768, 60 Hz, Intel HD Graphics 6000, Intel i5-5250U, 8 GB RAM.
-- No server, npm, Node.js or internet connection is needed to play.
-
-## Installation
-
-```bash
-omarchy games vibes install <repo-url>
-```
-
-Then open **Game Vibes** from the app launcher (Super + Space) and pick **STRIKE**.
-Without Game Vibes, unzip the files into a folder inside a `vibes` directory that has
-`three.min.js` one level up, then open `index.html` in a browser.
-
-`three.min.js` is a shared dependency kept by Game Vibes beside the games, not inside this game.
-If it is missing, STRIKE shows a clear error screen instead of a blank page.
-
-## Controls
-
-| Key | Action |
+| Main menu | Map selection |
 |---|---|
-| W A S D | Move and strafe |
-| Arrow keys | Turn and walk without a mouse; on the title screen, change the map |
-| Mouse | Aim (left click grabs the pointer) |
-| Left click / Enter | Fire |
-| Space | Jump |
-| Right mouse | Scope, with the sniper |
-| 1 / 2 / 3 | Pistol, rifle, sniper |
-| R | Reload |
-| Shift | Sprint |
-| C | Crouch |
-| F | Fullscreen |
-| Esc / P | Pause, resume |
-| M | Sound on or off |
-| ? | Help overlay |
-| Q | Back to Game Vibes (when paused) |
+| ![Main menu](screenshots/menu.png) | ![Map selection](screenshots/maps.png) |
 
-Keys can be rebound in Settings › Controls: movement, jump, fire, reload, sprint, crouch, weapon
-slots, pause, help, mute and exit. Conflicting keys are refused with a warning, and RESTORE
-DEFAULTS resets everything.
+| DUST | CITY |
+|---|---|
+| ![DUST](screenshots/map-dust.png) | ![CITY](screenshots/map-city.png) |
 
-Crosshair colour, size, thickness, opacity and style (cross or dot), HUD scale, radar size/opacity,
-UI scale and high contrast are in Settings › Interface and Accessibility. Left-handed viewmodel is
-in Customization.
+More in [`screenshots/`](screenshots/) and on the [website](https://qubnexlab.github.io/omarchy-strike-game/).
 
-## Gamepad
+## Features
 
-Optional: a standard gamepad can be used when one is connected (Settings › Controls). Left stick
-moves, right stick looks, A confirms/jumps, B cancels/pauses, RT fires, Start pauses. Dead zone and
-sensitivity are adjustable. It was tested with synthetic input only: no physical controller was
-available, so hardware compatibility is **NOT TESTED**. Keyboard and mouse always work.
-
-## Weapons
-
-| Slot | Weapon | Magazine | Notes |
-|---|---|---|---|
-| 1 | Pistol | 12 | semi-auto |
-| 2 | Rifle | 30 | automatic, starting weapon |
-| 3 | Sniper | 5 | high damage, right mouse scopes |
-
-## Bots
-
-Rifler (red), Rusher (orange, fast and close), Marksman (magenta, keeps distance, laser sight),
-Heavy (yellow, big and tough). Points: 1 / 1 / 2 / 3.
+- **7 original maps**: DUST, OFFICE, NUKE, WAREHOUSE, CITY, TRAINING, NIGHT.
+- **6 game modes**: Survival, Time Challenge, Free Exploration, Obstacle Course, Exploration Challenge, Collection Challenge.
+- **Low-end first**: instanced scenery, Lambert world materials, 128 px cached procedural textures, distance LOD, four presets and automatic quality. About 56-60 FPS average at LOW 75% on Intel HD 6000 at 1366×768 (60 Hz vsync ceiling; not a locked 60).
+- **Offline, always**: no server, npm, CDN or account. Settings and profile stay in the browser.
+- **Accessible**: reduced motion, high-contrast interface, HUD/UI scaling, crosshair options, full key remapping, keyboard menu navigation, optional gamepad.
+- **Honest benchmark**: fixed or adaptive quality, frame-time percentiles, 1% lows, JSON/CSV export, isolated from your settings and profile.
+- **Six interface themes** and cosmetic options, all original and procedural.
 
 ## Maps
 
 | Map | Look |
 |---|---|
-| DUST | Desert town: sandstone, plaster, arches, a market courtyard, warm daylight |
+| DUST | Desert town: sandstone, plaster, arches, market courtyard, warm daylight |
 | OFFICE | Commercial office: desks, partitions, plants, windows, indoor light |
 | NUKE | Industrial facility: reactor block, machinery, pipes, hazard markings |
 | WAREHOUSE | Industrial storage: shelving rows, containers, overhead lights |
@@ -143,7 +56,7 @@ Heavy (yellow, big and tough). Points: 1 / 1 / 2 / 3.
 | TRAINING | Obstacle course: platforms, gaps, a stepped ramp, checkpoints |
 | NIGHT | Dark district: deep blue sky, lit windows, neon signs, restrained light |
 
-Maps are built on demand. Only the selected map (and the previous one) is in memory.
+Maps are built on demand and kept in a two-map cache.
 
 ## Game modes
 
@@ -152,80 +65,127 @@ Maps are built on demand. Only the selected map (and the previous one) is in mem
 | SURVIVAL | Endless waves; clear each wave to continue |
 | TIME CHALLENGE | Score as much as possible in 2 minutes |
 | FREE EXPLORATION | Walk the maps without opponents |
-| OBSTACLE COURSE | Reach the checkpoints in order, timed, with a finish |
+| OBSTACLE COURSE | Reach the checkpoints in order, timed, with medals |
 | EXPLORATION CHALLENGE | Find every marked location |
 | COLLECTION CHALLENGE | Gather all marked pickups before 90 seconds run out |
 
-TRAINING offers the course, exploration, collection and free exploration; the other maps offer all
-six. Difficulty (Easy / Normal / Hard) applies to the combat modes.
+Difficulty (Easy / Normal / Hard) applies to the combat modes. Records are stored per map and mode.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W A S D | Move and strafe |
+| Arrow keys | Turn and walk without a mouse; change map on the title screen |
+| Mouse | Aim (left click grabs the pointer) |
+| Left click / Enter | Fire |
+| Space | Jump |
+| Right mouse | Scope with the sniper |
+| 1 / 2 / 3 | Pistol, rifle, sniper |
+| R | Reload |
+| Shift / C | Sprint / crouch |
+| F | Fullscreen |
+| Esc / P | Pause, resume |
+| M | Sound on or off |
+| ? | Help overlay |
+| Q | Back to Game Vibes (when paused) |
+
+All of these can be rebound in **Settings › Controls** (18 actions, conflict detection, restore
+defaults). Crosshair colour, size, thickness, opacity and style, HUD scale, radar size/opacity, UI
+scale, contrast and six interface themes live in **Settings › Interface / Accessibility**.
+
+## Weapons and bots
+
+- Pistol (12), Rifle (30, automatic, starting weapon), Sniper (5, right mouse scopes).
+- Bots: Rifler (red), Rusher (orange, fast and close), Marksman (magenta, keeps distance, laser
+  sight), Heavy (yellow, big and tough).
 
 ## Graphics presets
 
 | Preset | Render scale | Shadows | Detail |
 |---|---|---|---|
-| POTATO | 50% | off | non-solid decoration hidden |
-| LOW (default) | 75% | off | full decoration |
-| MEDIUM | 85% | on | full decoration |
-| HIGH | 100% | on | full decoration |
+| POTATO | 50% | off | landmarks only |
+| LOW (default) | 75% | off | full |
+| MEDIUM | 85% | on | full |
+| HIGH | 100% | on | full |
 
-Solid props are always drawn, whatever the preset: a low preset can hide decoration, never
-collision geometry. Automatic quality can lower the render scale at runtime; it is not saved as a
-preference.
+Solid props are always drawn whatever the preset: a low preset can hide decoration, never
+collision geometry.
 
 ## Benchmark
 
-Main menu › BENCHMARK. Choose a duration (10 / 30 / 60 / 120 s), a map and a type:
-
-- **Fixed quality** keeps resolution and quality constant for the whole run.
-- **Adaptive quality** lets automatic quality change the render scale, and records every change.
-
-A run is isolated: map, mode, difficulty, FPS limit, preset, render scale, adaptive state and
-audio are restored afterwards, nothing is saved, and the player profile is not touched.
-Results include average FPS, median/P95/P99 frame time, 1% low, maximum frame time, frames over
-33 ms and 50 ms, the slowest frames with their timestamps, draw calls, triangles and the browser
-string. Copy them as JSON or convert to CSV with COPY CSV.
-
-For automated measurement, append `#bench=10&type=fixed&map=DUST&preset=low&scale=75` to the page
-URL: the game runs that benchmark on load and shows the result on screen (used to produce the
-hardware matrix in `PERFORMANCE.md`).
+Main menu › BENCHMARK: choose 10/30/60/120 s, a map and fixed or adaptive quality. Results include
+average FPS, median/P95/P99 frame time, 1% low, max frame time, frames over 33 ms and 50 ms, the
+slowest frames, draw calls, triangles, browser and power state. Copy as JSON or CSV. A run never
+touches your settings or profile.
 
 ## Performance
 
-See `PERFORMANCE.md` for the measured matrix on the Intel HD Graphics 6000 at 1366×768.
-**60 FPS is a target, not a guarantee.** On the measured hardware STRIKE sustains roughly 56–60 FPS
-at LOW 75% on all seven maps; a lower preset gives steadier frame pacing if needed.
+Measured on the Inspiron 5558 with Intel HD Graphics 6000 at 1366×768 (see
+[`PERFORMANCE.md`](PERFORMANCE.md) for every run):
 
-Recommended on a Dell Inspiron 5558: **LOW at 75%** (default), or **POTATO** if the FPS counter
-dips below 40. Keep automatic quality on. FPS counter on while tuning.
+- LOW 75%: 58.4-59.7 FPS average on all seven maps (60 Hz session).
+- POTATO/LOW/MEDIUM/HIGH on DUST, OFFICE, NUKE: 55.9-59.9 FPS average.
+- 1% lows: roughly 20-40 FPS; occasional hitches remain.
 
-## GPU notes
+**60 FPS is a target, not a guarantee.** The 30 FPS fallback is comfortably met. Recommended on
+this laptop: LOW at 75%, automatic quality on, antialiasing off, 60 FPS cap; POTATO if the counter
+dips below 40.
 
-The game runs on whatever WebGL renderer the browser picks. On this laptop that is normally Mesa
-Intel HD Graphics 6000. The NVIDIA 920M (nouveau) was not tested and is not assumed faster.
-If the frame rate is very low, make sure the browser uses hardware acceleration, lower the preset
-or set the render scale to 50%.
+## System requirements
 
-## Sharing and archives
+- A WebGL-capable browser (Chromium tested; Firefox untested) and about 1 MB of disk.
+- Omarchy with Game Vibes for the launcher integration; the standalone edition needs no Omarchy.
+- Target hardware: 1366×768, Intel HD Graphics 6000 class GPU, 4 threads, 8 GB RAM.
+- NVIDIA 920M, Windows and macOS are **not verified**.
 
-- **Game Vibes edition**: `strike-share.zip` contains `index.html`, `icon.svg`, `previews/`, the
-  documents and the three.js license notice. `three.min.js` is the shared Game Vibes dependency and
-  is not included.
-- **Standalone edition**: `strike-standalone.zip` contains everything needed to play without
-  Game Vibes, including `three.min.js` (three.js 0.180, MIT). See `STANDALONE.md`.
+## Installation
 
-The screenshots directory is not packed into the archives to keep them small.
+Game Vibes edition:
+
+```bash
+omarchy games vibes install https://github.com/QubnexLab/omarchy-strike-game
+# then: Super + Space -> Game Vibes -> STRIKE
+```
+
+Standalone edition:
+
+```bash
+unzip strike-3.0.0-standalone.zip -d strike
+# open strike/index.html in your browser
+```
+
+From this working copy: `omarchy-games-vibes-launch strike`.
 
 ## Files
 
-- `index.html` - the whole game
-- `icon.svg` - the Game Vibes icon
-- `previews/` - actual map screenshots used by the menu (procedural fallback if missing)
-- `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md`, `STANDALONE.md`, `LICENSE-THREEJS.txt` - docs
-- `screenshots/` - current menu, panels and every map; `screenshots/before/` keeps the 2.3 versions for comparison
+| Path | What |
+|---|---|
+| `index.html` | the whole game |
+| `icon.svg` | Game Vibes icon |
+| `previews/` | map previews used by the menu (procedural fallback if missing) |
+| `docs/` | GitHub Pages website |
+| `assets/` | logo and banner |
+| `screenshots/` | current screenshots; `screenshots/before/` keeps older ones |
+| `README.md`, `CHANGELOG.md`, `PERFORMANCE.md`, `TESTING.md`, `KNOWN_ISSUES.md`, `MANUAL_TEST_CHECKLIST.md`, `STANDALONE.md`, `RELEASE_NOTES.md`, `CREDITS.md` | documentation |
+
+## Development notes
+
+- Single file architecture: `index.html` contains the full game; runtime data lives in
+  `localStorage` under the `omarchy-game:strike:*` namespace.
+- Debug hook: `window.__strike` exposes read-only state for automated tests.
+- Automated tests were run with Playwright; hardware numbers come from the GPU-backed Omarchy
+  browser. See [`TESTING.md`](TESTING.md).
+- Manual checks that need a human are listed in [`MANUAL_TEST_CHECKLIST.md`](MANUAL_TEST_CHECKLIST.md).
 
 ## Credits
 
-- three.js 0.180 for 3D rendering.
-- Web Audio for every sound (no audio files).
-- The Omarchy Game Vibes template frame (screens, pause, restart, theming, back to the game list).
-- All art is procedural and original; no Valve assets, logos, models or sounds are used.
+- three.js (MIT) - see [`LICENSE-THREEJS.txt`](LICENSE-THREEJS.txt).
+- The Omarchy Game Vibes template frame (MIT, [omacom/omarchy](https://github.com/omacom/omarchy)).
+- All STRIKE art, maps, textures and sounds are original and procedural. No Valve assets are used.
+- Full credits: [`CREDITS.md`](CREDITS.md).
+
+## License
+
+STRIKE is MIT licensed - see [`LICENSE`](LICENSE). It is a fan-style original game, not affiliated
+with Valve.

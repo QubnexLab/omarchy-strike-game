@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Manual test checklist
+    url: https://github.com/QubnexLab/omarchy-strike-game/blob/main/MANUAL_TEST_CHECKLIST.md
+    about: Things that need a human at the keyboard (pointer lock, audio, gamepad).
+  - name: Known issues
+    url: https://github.com/QubnexLab/omarchy-strike-game/blob/main/KNOWN_ISSUES.md
+    about: Read this before opening a bug report.

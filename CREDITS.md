@@ -9,7 +9,8 @@
 ## Platform
 
 - The Omarchy Game Vibes template frame (screens, pause, restart, theming, back to the game list)
-  is part of the Omarchy desktop project.
+  is part of the Omarchy desktop project, which is MIT licensed (https://github.com/omacom/omarchy).
+  STRIKE adapts that frame and is not an official Omarchy project.
 
 ## Original work
 
@@ -22,8 +23,8 @@
 - The interface uses the system monospace stack (`ui-monospace`, `JetBrainsMono Nerd Font`,
   `monospace`). No font files are bundled.
 
-## License summary
+## Project license
 
+- STRIKE's own code and original assets: MIT (see `LICENSE`).
 - three.js: MIT (see `LICENSE-THREEJS.txt`).
-- STRIKE game content: original work by the project author. No public license is granted by this
-  document; ask the author before redistributing modified game content.
+- Omarchy Game Vibes template: MIT (see the Omarchy repository).

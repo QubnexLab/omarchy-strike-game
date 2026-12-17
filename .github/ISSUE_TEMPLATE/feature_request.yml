@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea for STRIKE
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: A short description of the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: Who benefits and in what situation.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Maps
+        - Game modes
+        - Graphics or performance
+        - Interface or accessibility
+        - Audio
+        - Controls
+        - Profile or records
+        - Benchmark
+        - Packaging or documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false

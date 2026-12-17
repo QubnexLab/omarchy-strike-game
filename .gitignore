@@ -1,0 +1,7 @@
+# development artifacts that never belong in the repository
+.playwright-cli/
+*.tgz
+*.out
+
+# OS noise
+.DS_Store

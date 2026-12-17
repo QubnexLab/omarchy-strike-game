@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRIKE - arcade FPS for Omarchy Game Vibes</title>
+<meta name="description" content="STRIKE is a lightweight, offline, original arcade FPS for Omarchy Game Vibes, built for low-end laptops such as the Dell Inspiron 5558 with Intel HD Graphics 6000.">
+<meta name="theme-color" content="#101118">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <img src="assets/logo.svg" alt="STRIKE logo">
+    <b>STRIKE</b>
+    <nav>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#features">Features</a>
+      <a href="#controls">Controls</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/QubnexLab/omarchy-strike-game">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="banner"><img src="assets/banner.svg" alt="STRIKE banner: Classic Graphics. Smooth Performance. Built for Low-End PCs."></div>
+    <p class="lead">A lightweight, <b>offline</b>, first-person arcade shooter for <b>Omarchy Game Vibes</b>.
+      Seven original maps, six game modes, six interface themes, no network, no accounts.
+      Built for old laptops like the Dell Inspiron 5558 with <b>Intel HD Graphics 6000</b>.</p>
+    <div class="badges">
+      <span class="badge accent">v3.0.0</span>
+      <span class="badge">offline</span>
+      <span class="badge">Omarchy Game Vibes</span>
+      <span class="badge">Intel HD 6000 friendly</span>
+      <span class="badge">keyboard + mouse</span>
+      <span class="badge">optional gamepad</span>
+    </div>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/QubnexLab/omarchy-strike-game/releases/latest/download/strike-3.0.0-game-vibes.zip">Download for Game Vibes <small>zip</small></a>
+      <a class="button" href="https://github.com/QubnexLab/omarchy-strike-game/releases/latest/download/strike-3.0.0-standalone.zip">Standalone edition <small>zip, three.js included</small></a>
+      <a class="button" href="https://github.com/QubnexLab/omarchy-strike-game/releases">All releases</a>
+    </div>
+  </div>
+
+  <section id="screenshots">
+    <h2>Screenshots</h2>
+    <p class="sub">Actual captures from STRIKE 3.0.0 running on the Intel HD Graphics 6000 laptop.</p>
+    <div class="gallery">
+      <figure class="shot"><img src="assets/menu.jpg" alt="STRIKE main menu" loading="lazy"><figcaption>Main menu - featured map, mode, level</figcaption></figure>
+      <figure class="shot"><img src="assets/maps.jpg" alt="Map selection" loading="lazy"><figcaption>Map selection - 7 maps with previews and records</figcaption></figure>
+      <figure class="shot"><img src="assets/settings.jpg" alt="Settings" loading="lazy"><figcaption>Settings - tabbed, scrollable, validated</figcaption></figure>
+      <figure class="shot"><img src="assets/summary.jpg" alt="Match summary" loading="lazy"><figcaption>Match summary - score, XP, achievements, FPS</figcaption></figure>
+      <figure class="shot"><img src="assets/dust.jpg" alt="DUST map" loading="lazy"><figcaption>DUST - desert town</figcaption></figure>
+      <figure class="shot"><img src="assets/office.jpg" alt="OFFICE map" loading="lazy"><figcaption>OFFICE - commercial interior</figcaption></figure>
+      <figure class="shot"><img src="assets/nuke.jpg" alt="NUKE map" loading="lazy"><figcaption>NUKE - industrial facility</figcaption></figure>
+      <figure class="shot"><img src="assets/warehouse.jpg" alt="WAREHOUSE map" loading="lazy"><figcaption>WAREHOUSE - storage hall</figcaption></figure>
+      <figure class="shot"><img src="assets/city.jpg" alt="CITY map" loading="lazy"><figcaption>CITY - downtown daylight</figcaption></figure>
+      <figure class="shot"><img src="assets/training.jpg" alt="TRAINING map" loading="lazy"><figcaption>TRAINING - platform course</figcaption></figure>
+      <figure class="shot"><img src="assets/night.jpg" alt="NIGHT map" loading="lazy"><figcaption>NIGHT - neon district</figcaption></figure>
+      <figure class="shot"><img src="assets/theme-desert.jpg" alt="Desert interface theme" loading="lazy"><figcaption>Interface theme - Desert amber</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <p class="sub">Everything is original and procedural: boxes, canvas-painted textures and synthesized audio.</p>
+    <div class="cards">
+      <div class="card"><h3>7 MAPS</h3><p>DUST, OFFICE, NUKE, WAREHOUSE, CITY, TRAINING and NIGHT, each with its own layout, materials and mood. Maps load on demand with a two-map cache.</p></div>
+      <div class="card"><h3>6 MODES</h3><p>Survival, Time Challenge, Free Exploration, Obstacle Course, Exploration Challenge and Collection Challenge, with personal records and medals.</p></div>
+      <div class="card"><h3>LOW-END FIRST</h3><p>Instanced scenery, Lambert materials, small cached textures, distance LOD and four presets. Measured about 56-60 FPS average at LOW 75% on Intel HD 6000 at 1366x768.</p></div>
+      <div class="card"><h3>OFFLINE, ALWAYS</h3><p>No server, no npm, no CDN, no account. One HTML file plus local three.js. Saved profile and settings stay in your browser.</p></div>
+      <div class="card"><h3>ACCESSIBLE</h3><p>Reduced motion, high-contrast interface, HUD and UI scaling, crosshair customization, full key remapping, keyboard menu navigation and an optional gamepad.</p></div>
+      <div class="card"><h3>HONEST BENCHMARK</h3><p>Built-in benchmark with fixed or adaptive quality, JSON/CSV export, frame-time percentiles and 1% lows, isolated from your settings and profile.</p></div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Controls</h2>
+    <p class="sub">Every action can be rebound in Settings &gt; Controls.</p>
+    <table>
+      <tr><th>Input</th><th>Action</th></tr>
+      <tr><td class="key">W A S D</td><td>Move and strafe</td></tr>
+      <tr><td class="key">Mouse</td><td>Aim; left click fires and grabs the pointer</td></tr>
+      <tr><td class="key">Left click / Enter</td><td>Fire</td></tr>
+      <tr><td class="key">Space</td><td>Jump</td></tr>
+      <tr><td class="key">Right mouse</td><td>Scope with the sniper</td></tr>
+      <tr><td class="key">1 / 2 / 3</td><td>Pistol, rifle, sniper</td></tr>
+      <tr><td class="key">R</td><td>Reload</td></tr>
+      <tr><td class="key">Shift / C</td><td>Sprint / crouch</td></tr>
+      <tr><td class="key">Esc / P</td><td>Pause, resume</td></tr>
+      <tr><td class="key">F / M / ?</td><td>Fullscreen / mute / help</td></tr>
+      <tr><td class="key">Q</td><td>Back to Game Vibes (when paused)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>System requirements</h2>
+    <div class="cards">
+      <div class="card"><h3>REQUIRED</h3><p>A WebGL-capable browser (Chromium recommended, Firefox untested) and about 1 MB of disk. Omarchy with Game Vibes is optional: the standalone edition runs anywhere.</p></div>
+      <div class="card"><h3>TARGETED HARDWARE</h3><p>Dell Inspiron 5558: Intel i5-5250U, Intel HD Graphics 6000, 8 GB RAM, 1366x768. NVIDIA 920M, Firefox and other platforms are unverified.</p></div>
+    </div>
+    <div class="note"><b>Performance honesty:</b> 60 FPS is a target, not a locked guarantee. The average stays near the 60 Hz vsync ceiling on this laptop at LOW 75%, but occasional hitches remain (1% lows of roughly 20-40 FPS). POTATO is there if you need steadier pacing.</div>
+  </section>
+
+  <section id="download">
+    <h2>Download and install</h2>
+    <p class="sub">Both editions are the same game. Pick one.</p>
+    <div class="install">
+      <div class="card">
+        <h3>GAME VIBES EDITION</h3>
+        <p>For Omarchy with Game Vibes. Uses the shared three.js that Game Vibes keeps beside the games.</p>
+        <pre><code>omarchy games vibes install \
+  https://github.com/QubnexLab/omarchy-strike-game
+
+# or manually:
+unzip strike-3.0.0-game-vibes.zip -d ~/Games/vibes/strike
+omarchy-games-vibes-launch strike</code></pre>
+        <div class="actions"><a class="button" href="https://github.com/QubnexLab/omarchy-strike-game/releases/latest/download/strike-3.0.0-game-vibes.zip">strike-3.0.0-game-vibes.zip</a></div>
+      </div>
+      <div class="card">
+        <h3>STANDALONE EDITION</h3>
+        <p>Runs without Game Vibes. Includes three.js (MIT), so no internet, server or npm is needed.</p>
+        <pre><code>unzip strike-3.0.0-standalone.zip -d strike
+cd strike
+# open index.html in your browser</code></pre>
+        <div class="actions"><a class="button" href="https://github.com/QubnexLab/omarchy-strike-game/releases/latest/download/strike-3.0.0-standalone.zip">strike-3.0.0-standalone.zip</a></div>
+      </div>
+    </div>
+    <div class="note">Checksums for every archive are in <a href="https://github.com/QubnexLab/omarchy-strike-game/blob/main/SHA256SUMS">SHA256SUMS</a>.</div>
+  </section>
+
+  <section>
+    <h2>About this project</h2>
+    <p class="sub">STRIKE is an original fan-made-style arcade game: no Counter-Strike assets, logos, maps, models or sounds are used or copied. It is not affiliated with Valve. The interface frame follows the MIT-licensed Omarchy Game Vibes template; three.js is MIT.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>STRIKE 3.0.0 - Classic Graphics. Smooth Performance. Built for Low-End PCs.</span>
+    <span><a href="https://github.com/QubnexLab/omarchy-strike-game">github.com/QubnexLab/omarchy-strike-game</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
